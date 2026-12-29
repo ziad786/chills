@@ -139,10 +139,10 @@ html,body{overflow:hidden;overscroll-behavior:none;max-width:100%;touch-action:m
 body{height:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 Jost,system-ui,sans-serif}
-.w{max-width:1100px;margin:0 auto;padding:28px 18px 0;height:100%;display:flex;flex-direction:column;min-height:0}
-header{flex:none;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
-.hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
-.hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:-4px -4px 0 0}
+.w{max-width:1100px;margin:0 auto;padding:16px 16px 0;height:100%;display:flex;flex-direction:column;min-height:0}
+header{flex:none;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+.hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%}
+.hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
 #th{flex:none;background:transparent;border:0;color:var(--gold);font-size:26px;line-height:1;min-width:50px;min-height:50px;padding:0;border-radius:10px;display:grid;place-items:center}
 /* the overflow button is the three dots alone: no box, no border, no fill.
    The hit area is 44px tall, and the negative margins keep the header the
@@ -158,11 +158,11 @@ header{flex:none;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justi
 #th:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 h1{font:600 clamp(34px,6vw,54px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
 h1 em{color:var(--title);font-style:italic}
-.sub{color:var(--mut);font-size:13px;margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.sub{color:var(--mut);font-size:13px;margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 input,select,textarea,button{font:inherit;color:inherit}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-width:0}
-button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-width:0}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 16px}
 button:hover{border-color:var(--gold)}
 /* picture row: a tappable thumbnail and a label-button, so the phone's own
    picker opens from a real user gesture on every build of Chrome. */
@@ -180,26 +180,26 @@ button:hover{border-color:var(--gold)}
    (Save, Apply, Done) stay exactly as they were */
 #add{background:var(--add);border-color:var(--add);color:var(--addfg,#fff)}
 #add:hover{border-color:var(--add);filter:brightness(1.08)}
-nav{position:relative;flex:none;display:flex;gap:4px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
-nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:6px 12px 8px}
+nav{position:relative;flex:none;display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:none}
+nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:8px 4px}
 nav button.on{color:var(--fg)}
 nav b{font-weight:400;font-size:11px;color:var(--gold);margin-left:4px}
-.lead{color:var(--mut);max-width:620px;margin:16px 0 20px;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
-.stats{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0}
+.lead{color:var(--mut);max-width:620px;margin:16px 0 16px;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
 .stats div{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
 .stats b{display:block;font:600 40px/1 "Cormorant Garamond",Georgia,serif;color:var(--gold);letter-spacing:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px;align-items:center}
-.chip{border-radius:20px;padding:4px 12px;font-size:13px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 16px;align-items:center}
+.chip{border-radius:20px;padding:4px 8px;font-size:13px;color:var(--mut)}
 .chip.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
-h2{font:600 24px "Cormorant Garamond",Georgia,serif;margin:26px 0 10px;color:var(--gold)}
+h2{font:600 24px "Cormorant Garamond",Georgia,serif;margin:32px 0 16px;color:var(--gold)}
 h2 small{font:400 12px Jost,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:.08em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap,12px)}
-.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:12px 14px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap,16px)}
+.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:16px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 64px}
 .card:hover{transform:translateY(-2px);border-top-color:var(--gold);box-shadow:0 0 calc(6px + var(--glow,40)*.6px) calc(var(--glow,40)*.05px) color-mix(in srgb,var(--g,var(--gold)) calc(var(--glow,40)*1%),transparent)}
-.card h3{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 34px 4px 0}
-.rt{position:absolute;top:10px;right:12px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+.card h3{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 32px 8px 0}
+.rt{position:absolute;top:16px;right:16px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
 .meta{font-size:12px;color:var(--mut)}
-.note{margin:6px 0 0;font-size:13px;font-style:italic}
+.note{margin:8px 0 0;font-size:13px;font-style:italic}
 .slot{border:1px dashed var(--line);border-radius:6px;padding:16px;color:var(--mut);font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:84px}
 .cf{border-color:var(--gold)}
 .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
@@ -215,32 +215,32 @@ h2 small{font:400 12px Jost,sans-serif;color:var(--mut);margin-left:8px;letter-s
 
 @media (max-width:600px){
 body{font-size:13px}
-.w{padding:14px 12px 0}
-.pg{padding-bottom:40px}
-header{gap:10px;padding-bottom:12px}
+.w{padding:16px 16px 0}
+.pg{padding-bottom:32px}
+header{gap:16px;padding-bottom:16px}
 h1{font-size:28px}
-.sub{font-size:11px;margin-top:3px}
-.tools{width:100%;gap:6px}
-.tools input{flex:1 1 100%;order:3;padding:6px 10px;font-size:16px}
-.tools button{padding:6px 10px;font-size:12px}
-nav{padding-top:8px}
-nav button{padding:5px 8px 7px;font-size:12px}
+.sub{font-size:11px;margin-top:8px}
+.tools{width:100%;gap:8px}
+.tools input{flex:1 1 100%;order:3;padding:8px 16px;font-size:16px}
+.tools button{padding:8px 16px;font-size:12px}
+nav{padding:16px 0 8px}
+nav button{padding:8px 4px;font-size:12px}
 nav b{font-size:10px}
-.lead{font-size:15px;margin:10px 0 12px}
-.stats{gap:14px;margin:12px 0}
+.lead{font-size:15px;margin:16px 0 16px}
+.stats{gap:16px;margin:16px 0}
 .stats b{font-size:24px}
 .stats div{font-size:10px}
 .stats button{width:100%;margin-left:0!important}
-.chips{gap:4px;margin:8px 0 12px}
-.chip{padding:3px 9px;font-size:12px}
-h2{font-size:18px;margin:16px 0 8px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gap,12px)*.65)}
-.card{padding:8px 10px}
-.card h3{font-size:15px;margin-right:22px}
-.rt{font-size:15px;top:7px;right:9px}
+.chips{gap:8px;margin:16px 0}
+.chip{padding:4px 8px;font-size:12px}
+h2{font-size:18px;margin:32px 0 16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{padding:16px}
+.card h3{font-size:15px;margin-right:32px}
+.rt{font-size:15px;top:16px;right:16px}
 .meta{font-size:11px}
-.note{font-size:12px;margin-top:4px}
-.slot{padding:10px;font-size:12px;min-height:56px}
+.note{font-size:12px;margin-top:8px}
+.slot{padding:16px;font-size:12px;min-height:56px}
 .row button.st{font-size:11px;padding:3px 8px}
 
 
@@ -279,7 +279,7 @@ h2{font-size:18px;margin:16px 0 8px}
    page is its own vertical scroller, so a page keeps the place you left it. */
 #pager{position:relative;flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 #pager::-webkit-scrollbar{display:none;width:0;height:0}
-.pg{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:60px}
+.pg{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:32px}
 .pg::-webkit-scrollbar{display:none;width:0;height:0}
 .fvt{color:#e0526b}
 .fvt.on{border-color:#e0526b!important}
@@ -319,8 +319,8 @@ h2{font-size:18px;margin:16px 0 8px}
 #pager.moving .card{transition:none;box-shadow:none}
 #pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
 #pager.moving .fc.top{animation:none}
-#navind{position:absolute;left:0;bottom:4px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
-:root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
+#navind{position:absolute;left:0;bottom:8px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
+:root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:16px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
 h1,h2,.card h3,.rt,.stats b,.lead{font-family:var(--fh)!important}
 .slot,.md,
@@ -832,7 +832,7 @@ function applyD(){const r=document.documentElement.style;
  document.documentElement.classList.toggle('classic',!!D.orig);
  r.setProperty('--fh',FONTS[D.fh][1]);r.setProperty('--fb',FONTS[D.fb][1]);
  r.setProperty('--rad',{sharp:'0px',normal:'6px',soft:'16px'}[D.rad]);
- r.setProperty('--gap',{compact:'7px',normal:'12px',roomy:'20px'}[D.gap]);
+ r.setProperty('--gap',{compact:'8px',normal:'16px',roomy:'32px'}[D.gap]);
  r.setProperty('--tint',D.tint);r.setProperty('--glow',D.glow);
  ['bg','card','fg','gold','title','ind','add'].forEach(k=>D.c[k]?r.setProperty('--'+k,D.c[k]):r.removeProperty('--'+k));
  Object.assign(COL,GC0,D.gc)}
