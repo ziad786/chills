@@ -796,6 +796,9 @@ const snapRead=()=>{try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');ret
 const snapWrite=a=>{try{localStorage.setItem(SNAP,JSON.stringify(a));return true}catch(e){return false}};
 const snapOK=x=>{try{const o=JSON.parse(x.b);return !!(o&&o.s&&Array.isArray(o.s.shows)&&o.s.shows.length)}catch(e){return false}};
 let S,V=(()=>{try{return localStorage.getItem(CHILLS_K('v'))||'watched'}catch(e){return'watched'}})(),Q='',GF='',SO='r',TP='';
+/* the genre chips live behind the All chip: closed on open, opened by tapping
+   All, and closed again by tapping All once no genre is picked */
+let GX=false;
 const FONTS=[['Cormorant Garamond','"Cormorant Garamond",Georgia,serif'],['Cinzel','Cinzel,Georgia,serif'],['Playfair Display','"Playfair Display",Georgia,serif'],['Jost','Jost,system-ui,sans-serif'],['Josefin Sans','"Josefin Sans",system-ui,sans-serif'],['Inter','Inter,system-ui,sans-serif'],['Georgia','Georgia,serif'],['Courier','"Courier New",monospace'],['Impact','Impact,"Arial Narrow",sans-serif']];
 const GC0={...COL},DD={fh:0,fb:3,rad:'normal',gap:'normal',tint:12,glow:40};
 let D={...DD},EDIT=false;
@@ -986,7 +989,7 @@ function watched(){
  let f=l.filter(s=>!GF||(GF==='Teen'?s.sg==='Teen':s.g===GF));
  f.sort(SO==='e'?(a,b)=>(+b.ep||0)-(+a.ep||0)||a.t.localeCompare(b.t):SO==='t'?(a,b)=>a.t.localeCompare(b.t):SO==='n'?(a,b)=>(b.ts||0)-(a.ts||0):(a,b)=>(+b.r||0)-(+a.r||0)||a.t.localeCompare(b.t));
  return `<div class="stats"><div><b>${l.length}</b>watched</div><div><b>${Object.keys(gc).length}</b>genres</div></div>
- <div class="chips"><button class="chip ${GF?'':'on'}" data-gf="">All</button>${Object.keys(gc).sort((a,b)=>gc[b]-gc[a]).map(g=>`<button class="chip ${GF===g?'on':''}" data-gf="${g}">${g} ${gc[g]}</button>`+(g==='Drama'&&tn?`<button class="chip ${GF==='Teen'?'on':''}" data-gf="Teen">↳ Teen ${tn}</button>`:'')).join('')}<select id="so" style="margin-left:auto"><option value="r" ${SO==='r'?'selected':''}>Top rated</option><option value="t" ${SO==='t'?'selected':''}>A to Z</option><option value="n" ${SO==='n'?'selected':''}>Recently added</option><option value="e" ${SO==='e'?'selected':''}>Longest (most episodes)</option></select></div>
+ <div class="chips"><button class="chip ${GF?'':'on'}" data-gf="" aria-expanded="${GX?'true':'false'}">All</button>${GX?Object.keys(gc).sort((a,b)=>gc[b]-gc[a]).map(g=>`<button class="chip ${GF===g?'on':''}" data-gf="${g}">${g} ${gc[g]}</button>`+(g==='Drama'&&tn?`<button class="chip ${GF==='Teen'?'on':''}" data-gf="Teen">↳ Teen ${tn}</button>`:'')).join(''):''}<select id="so" style="margin-left:auto"><option value="r" ${SO==='r'?'selected':''}>Top rated</option><option value="t" ${SO==='t'?'selected':''}>A to Z</option><option value="n" ${SO==='n'?'selected':''}>Recently added</option><option value="e" ${SO==='e'?'selected':''}>Longest (most episodes)</option></select></div>
  <div class="grid">${f.map(card).join('')}</div>`}
 function favs(){
  const l=S.shows.filter(s=>s.fv>0&&(!Q||(s.t+' '+s.n+' '+s.g).toLowerCase().includes(Q))).sort((a,b)=>b.fv-a.fv||a.t.localeCompare(b.t));
@@ -1300,7 +1303,12 @@ function openShow(id){const s=S.shows.find(x=>x.id===id);if(!s)return;openPic(id
 document.addEventListener('click',e=>{
  const t=e.target,c=t.closest('[data-v],[data-gf],[data-tp],[data-start],.card,#shuf,[data-addw],[data-fv],#mkp');if(!c)return;
  if(c.dataset.v){goTo(pageIndex(c.dataset.v),true)}
- else if('gf' in c.dataset){GF=c.dataset.gf;render()}
+ else if('gf' in c.dataset){
+  const g=c.dataset.gf;
+  if(g){GF=g;GX=true}
+  else if(GF){GF='';GX=false}
+  else GX=!GX;
+  render()}
  else if('tp' in c.dataset){TP=c.dataset.tp;render()}
  else if(c.dataset.start){const s=S.shows.find(x=>x.id===c.dataset.start);s.st='watching';s.m=Date.now();save();render()}
 
