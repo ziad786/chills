@@ -58,6 +58,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const base = new URL(self.registration.scope).pathname;
+  /* demo.html is a standalone teaching page, not part of the app: the worker
+     must never answer for it, from the cache or otherwise. */
+  if (url.pathname === base + 'demo.html') return;
   const isPage = req.mode === 'navigate' && (url.pathname === base || url.pathname === base + 'index.html');
   if (isPage) {
     e.respondWith((async () => {
