@@ -421,14 +421,15 @@ function makeLoop(host,onPause){
   [B,A].forEach(function(P){
     P.hit.addEventListener('pointerdown', function(e){
       e.preventDefault();
+      var elapsed = performance.now()-P.shown;
       loop.pause(8000);
       if(P.dlg.classList.contains('gone')) reset(P);
-      press(P, performance.now()-P.shown);
+      press(P, elapsed);
       setTimeout(function(){ if(P.dlg.classList.contains('gone')) reset(P); }, 1100);
     });
   });
 
-  var loop = makeLoop(S);
+  var loop = makeLoop(S, function(){ reset(B); reset(A); });
   loop.start(async function(ab){
     B.busy = A.busy = true;
     await Promise.all([ run(B,1500,ab), run(A,560,ab) ]);
