@@ -16,37 +16,37 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-1024.png",
+      "src": "icons/icon-red-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-red-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/icon-red-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/icon-red-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon-maskable-192.png",
+      "src": "icons/icon-red-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon.svg",
+      "src": "icons/icon-red.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

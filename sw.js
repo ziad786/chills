@@ -3,14 +3,14 @@
    separate app on the same GitHub Pages origin, so everything it keeps is
    namespaced 'chills-': this cache, the page's localStorage keys and the
    pictures database. Nothing here reads or clears another app's caches.
-   v2: the opening-screen icons and splash. v1: first Chills build, carrying over the Watchlist's v45 behaviour: a stored
+   v3: the red opening-screen icons and splash. v2: the first opening-screen pass. v1: first Chills build, carrying over the Watchlist's v45 behaviour: a stored
    copy is shown at once and the newest build is fetched behind it, a page is
    stored only once a whole, complete copy has arrived, and the bundled posters
    live in their own cached file. */
 const CACHE_PREFIX = 'chills-';
-const V = CACHE_PREFIX + 'v2';
+const V = CACHE_PREFIX + 'v3';
 const PAGE = './index.html';
-const SHELL = [PAGE, './posters.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SHELL = [PAGE, './posters.js', './manifest.webmanifest', './icons/icon-red-192.png', './icons/icon-red-512.png', './icons/apple-touch-red.png'];
 
 /* a copy worth keeping: a complete page, not a fragment or an error page */
 async function whole(res){
