@@ -139,23 +139,23 @@ html,body{overflow:hidden;overscroll-behavior:none;max-width:100%;touch-action:m
 body{height:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 Jost,system-ui,sans-serif}
-.w{max-width:1100px;margin:0 auto;padding:16px 16px 0;height:100%;display:flex;flex-direction:column;min-height:0}
+.w{max-width:1100px;margin:0 auto;padding:0 16px;height:100%;display:flex;flex-direction:column;min-height:0}
 header{flex:none;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
 .hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%}
 .hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
-#th{flex:none;background:transparent;border:0;color:var(--gold);font-size:26px;line-height:1;min-width:50px;min-height:50px;padding:0;border-radius:10px;display:grid;place-items:center}
+#th,[data-oid="th"]{flex:none;background:transparent;border:0;color:var(--gold);font-size:26px;line-height:1;min-width:50px;min-height:50px;padding:0;border-radius:10px;display:grid;place-items:center}
 /* the overflow button is the three dots alone: no box, no border, no fill.
    The hit area is 44px tall, and the negative margins keep the header the
    exact height it was, so the dots sit where they always sat. */
-#mn{min-width:48px;height:44px;margin:-3px 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--gold);font-size:21px;line-height:1;display:grid;place-items:center;letter-spacing:0}
-#mn:hover{color:var(--fg)}
-#mn[aria-expanded="true"]{color:var(--fg)}
-#mn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+#mn,[data-oid="mn"]{min-width:48px;height:44px;margin:-3px 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--gold);font-size:21px;line-height:1;display:grid;place-items:center;letter-spacing:0}
+#mn:hover,[data-oid="mn"]:hover{color:var(--fg)}
+#mn[aria-expanded="true"],[data-oid="mn"][aria-expanded="true"]{color:var(--fg)}
+#mn:focus-visible,[data-oid="mn"]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
 #menu{position:fixed;z-index:45;min-width:190px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
 #menu button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:11px 12px;min-height:44px;font-size:14px;color:var(--fg);letter-spacing:.01em}
 #menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--gold) 18%,transparent);border:0;outline:none}
-#th:hover{border:0;color:var(--fg)}
-#th:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#th:hover,[data-oid="th"]:hover{border:0;color:var(--fg)}
+#th:focus-visible,[data-oid="th"]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 h1{font:600 clamp(34px,6vw,54px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
 h1 em{color:var(--title);font-style:italic}
 .sub{color:var(--mut);font-size:13px;margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
@@ -178,8 +178,8 @@ button:hover{border-color:var(--gold)}
 .pri{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:500}
 /* the Add show button carries its own colour, so the rest of the gold buttons
    (Save, Apply, Done) stay exactly as they were */
-#add{background:var(--add);border-color:var(--add);color:var(--addfg,#fff)}
-#add:hover{border-color:var(--add);filter:brightness(1.08)}
+#add,[data-oid="add"]{background:var(--add);border-color:var(--add);color:var(--addfg,#fff)}
+#add:hover,[data-oid="add"]:hover{border-color:var(--add);filter:brightness(1.08)}
 nav{position:relative;flex:none;display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:none}
 nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:8px 4px}
 nav button.on{color:var(--fg)}
@@ -215,7 +215,7 @@ h2 small{font:400 12px Jost,sans-serif;color:var(--mut);margin-left:8px;letter-s
 
 @media (max-width:600px){
 body{font-size:13px}
-.w{padding:16px 16px 0}
+.w{padding:0 16px}
 .pg{padding-bottom:32px}
 header{gap:16px;padding-bottom:16px}
 h1{font-size:28px}
@@ -281,6 +281,16 @@ h2{font-size:18px;margin:32px 0 16px}
 #pager::-webkit-scrollbar{display:none;width:0;height:0}
 .pg{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:32px}
 .pg::-webkit-scrollbar{display:none;width:0;height:0}
+/* The header and the tab bar ride inside each page's own scroll box, one copy
+   per page, all drawn from the single template above and driven from one
+   state. The page's own scroll is what carries the header away; the bar is
+   sticky inside that same scroll, so it pins at the top of the page box -
+   which is already below the status bar - and the cards pass under it. No
+   scroll listener, no second scroll container, no height change when it pins:
+   the bar's own padding is what makes the pinned block opaque. */
+#chrome{display:none}
+.hdrcopy{padding:16px 0 16px}
+.navcopy{position:sticky;top:0;z-index:20;background:var(--bg)}
 .fvt{color:#e0526b}
 .fvt.on{border-color:#e0526b!important}
 .pg.favs{background:radial-gradient(ellipse at 50% 0,rgba(224,82,107,.15),transparent 60%)}
@@ -337,7 +347,7 @@ h2{font-size:18px;margin:32px 0 16px}
 #pager.moving .card{transition:none;box-shadow:none}
 #pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
 #pager.moving .fc.top{animation:none}
-#navind{position:absolute;left:0;bottom:8px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
+.navind{position:absolute;left:0;bottom:8px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
 :root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
 h1,h2,.card h3,.rt,.stats b,.lead{font-family:var(--fh)!important}
@@ -542,12 +552,14 @@ html.lock{overflow:hidden}
 requestAnimationFrame(function(){var s=document.getElementById("splash");if(!s)return;try{s.getAnimations({subtree:true}).forEach(function(a){a.currentTime=0})}catch(e){}});
 </script>
 <div class="w">
+<div id="chrome" hidden>
 <header>
  <div class="hdtop"><div><h1><em>Chills</em></h1><div class="sub" id="sub"></div></div><div class="hdb"><button id="th" title="Light / dark" aria-label="Light or dark theme">◐</button><button id="mn" title="More" aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋮</button></div></div>
  <div class="tools"><input id="q" type="search" placeholder="Search title, note, actor…"><button class="pri" id="add">+ Add show</button></div>
  <div id="menu" role="menu" aria-label="More options" hidden><button role="menuitem" id="eb">Edit</button><button role="menuitem" id="ex">Export</button><button role="menuitem" id="im">Import</button><button role="menuitem" id="bk" title="Backups">Backups</button></div>
 </header>
 <nav id="nav"></nav>
+</div>
 <div id="ed" hidden></div>
 <div id="pager">
  <main class="pg" id="pg-tonight" aria-label="Tonight"></main>
@@ -952,7 +964,10 @@ function render(){
  if(window.SLEPT)return;
  try{
   if(window.__wlOk)try{window.__wlOk()}catch(e){}
-  $('#sub').textContent=S.shows.filter(s=>s.st==='watched').length+' watched';
+  const wtxt=S.shows.filter(s=>s.st==='watched').length+' watched';
+  for(const e of allOid('sub'))e.textContent=wtxt;
+  const qm=document.getElementById('q');
+  if(qm)for(const e of allOid('q'))if(e.value!==qm.value)e.value=qm.value;
   navDraw();
   /* the list you are looking at is drawn now; the others are marked and drawn
      one per frame while nothing is moving, never with a finger on the strip */
@@ -964,7 +979,7 @@ function render(){
  }catch(err){
   if(!window.__rt){window.__rt=1;setTimeout(render,80);return}
   const el=pageEls[pageIndex(V)];
-  if(el)el.innerHTML='<div class="empty">Something went wrong drawing this page ('+esc(err&&err.message)+'). <button id="rl">Reload</button></div>';
+  if(el)el.querySelector('.pgc').innerHTML='<div class="empty">Something went wrong drawing this page ('+esc(err&&err.message)+'). <button id="rl">Reload</button></div>';
   const b=$('#rl');if(b)b.onclick=()=>location.reload();
  }
 }
@@ -972,10 +987,13 @@ function render(){
    same drawing, done while nothing is moving */
 function drawInto(m,page){
  m.classList.toggle('favs',page==='fav');
- if(page==='tonight')m.innerHTML=tonight();
- else if(page==='fav')m.innerHTML=favs();
- else if(page==='watched')m.innerHTML=watched();
- else{const l=by(page);m.innerHTML=`<p class="lead">${INTRO[page]}</p>`+(l.length?(page==='towatch'?grouped(l):`<div class="grid">${l.map(card).join('')}</div>`):`<div class="empty">Nothing here yet. Use “Add show”.</div>`)}
+ /* the header and the bar are the page's first two children and are never
+    redrawn; the list goes into its own box below them */
+ const b=m.querySelector('.pgc')||m;
+ if(page==='tonight')b.innerHTML=tonight();
+ else if(page==='fav')b.innerHTML=favs();
+ else if(page==='watched')b.innerHTML=watched();
+ else{const l=by(page);b.innerHTML=`<p class="lead">${INTRO[page]}</p>`+(l.length?(page==='towatch'?grouped(l):`<div class="grid">${l.map(card).join('')}</div>`):`<div class="empty">Nothing here yet. Use “Add show”.</div>`)}
 }
 /* the top bar. The strip is built once per change of the list, then left
    alone: which tab is current is painted from the pager's own position on
@@ -983,22 +1001,26 @@ function drawInto(m,page){
 function navDraw(){
  try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}
  const tabs=[['tonight','Tonight'],['fav','♥ Favorites'],...ST];
- const nv=$('#nav');
  const sig=tabs.map(([k])=>k+':'+(SN[k]?S.shows.filter(s=>s.st===k).length:0)).join('|');
- if(nv.dataset.sig!==sig){
-  nv.innerHTML=tabs.map(([k,n])=>`<button data-v="${k}" class="${k==='fav'?' fvt':''}">${n}${SN[k]?`<b>${S.shows.filter(s=>s.st===k).length}</b>`:''}</button>`).join('')+'<i id="navind" aria-hidden="true"></i>';
-  nv.dataset.sig=sig;
-  barInd=$('#navind');
-  measureBar();
-  watchBar();
+ let grew=false;
+ for(const nv of navCopies){
+  if(!nv)continue;
+  if(nv.dataset.sig!==sig){
+   nv.innerHTML=tabs.map(([k,n])=>`<button data-v="${k}" class="${k==='fav'?' fvt':''}">${n}${SN[k]?`<b>${S.shows.filter(s=>s.st===k).length}</b>`:''}</button>`).join('')+'<i class="navind" aria-hidden="true"></i>';
+   nv.dataset.sig=sig;
+   grew=true;
+  }
+  for(const b of nv.querySelectorAll('button')){
+   const on=b.dataset.v===V;
+   if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+  }
  }
+ barInds=[];
+ for(const nv of navCopies){const i=nv&&nv.querySelector('.navind');if(i)barInds.push(i)}
+ if(grew){measureBar();watchBar()}
  /* the theme or the design may have moved the two colours since the last
     frame, so they are read again here and the bar repaints from them */
  barColours();
- for(const b of nv.querySelectorAll('button')){
-  const on=b.dataset.v===V;
-  if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
- }
  paintPager();
 }
 function watched(){
@@ -1389,7 +1411,7 @@ function inkFrames(ox,oy,R){
 }
 $('#th').onclick=e=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,next=d?'light':'dark';
  const commit=()=>{r.dataset.theme=next;try{localStorage.setItem(CHILLS_K('theme'),next)}catch(x){};ed();render()};
- const b=e.currentTarget.getBoundingClientRect();
+ const b=(THEME_TARGET||e.currentTarget).getBoundingClientRect();
  if(!document.startViewTransition||b.width===0||matchMedia('(prefers-reduced-motion:reduce)').matches){commit();return}
  const ox=b.left+b.width/2,oy=b.top+b.height/2,R=Math.hypot(Math.max(ox,innerWidth-ox),Math.max(oy,innerHeight-oy))+24;
  let vt;try{vt=document.startViewTransition(commit)}catch(x){commit();return}
@@ -1397,23 +1419,31 @@ $('#th').onclick=e=>{const r=document.documentElement,d=r.dataset.theme?r.datase
  vt.ready.then(()=>{document.documentElement.animate(inkFrames(ox,oy,R),{duration:INK_MS,easing:'linear',pseudoElement:'::view-transition-new(root)',fill:'forwards'})}).catch(()=>{});};
 /* the three-dot menu. Edit, Export, Import and Backups are the same buttons
    with the same handlers they always had, moved one tap behind this menu. */
-const menuEl=$('#menu'),mnBtn=$('#mn');
-const menuOpen=()=>!!menuEl&&!menuEl.hidden;
-function openMenu(){
- if(!menuEl)return;
- const r=mnBtn.getBoundingClientRect();
- menuEl.hidden=false;
- menuEl.style.top=Math.round(r.bottom+8)+'px';
- menuEl.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';
- mnBtn.setAttribute('aria-expanded','true');
+/* every page has its own copy of the menu; MENUC is the copy that is open, so
+   it opens under the button that was actually tapped */
+let MENUC=null,THEME_TARGET=null;
+const menuOpen=()=>!!MENUC;
+function openMenu(h){
+ const m=document.getElementById('menu'),b=oid(h,'mn');
+ if(!m||!b)return;
+ const r=b.getBoundingClientRect();
+ m.hidden=false;
+ m.style.top=Math.round(r.bottom+8)+'px';
+ m.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';
+ b.setAttribute('aria-expanded','true');
+ MENUC=h;
 }
-function closeMenu(){if(!menuEl||menuEl.hidden)return;menuEl.hidden=true;mnBtn.setAttribute('aria-expanded','false')}
-if(mnBtn)mnBtn.onclick=e=>{e.preventDefault();e.stopPropagation();menuOpen()?closeMenu():openMenu()};
-if(menuEl)menuEl.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
-addEventListener('click',e=>{if(menuOpen()&&!(e.target.closest&&e.target.closest('#menu,#mn')))closeMenu()},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen()){e.preventDefault();closeMenu();try{mnBtn.focus()}catch(x){}}});
+function closeMenu(){
+ if(!MENUC)return;
+ const m=document.getElementById('menu'),b=oid(MENUC,'mn');
+ if(m)m.hidden=true;
+ if(b)b.setAttribute('aria-expanded','false');
+ MENUC=null;
+}
+addEventListener('click',e=>{if(menuOpen()&&!(e.target.closest&&e.target.closest('#menu,[data-oid="mn"]')))closeMenu()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen()){e.preventDefault();const b=oid(MENUC,'mn');closeMenu();try{b&&b.focus()}catch(x){}}});
 addEventListener('resize',closeMenu);
-function setEdit(on){EDIT=!!on;$('#eb').classList.toggle('pri',EDIT);$('#eb').textContent=EDIT?'Done':'Edit';ed()}
+function setEdit(on){EDIT=!!on;for(const b of allOid('eb')){b.classList.toggle('pri',EDIT);b.textContent=EDIT?'Done':'Edit'}ed()}
 $('#eb').onclick=()=>setEdit(!EDIT);
 $('#ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.r){D[d.r]=+t.value;const o=t.nextElementSibling;if(o)o.textContent=t.value+'%'}
@@ -1694,9 +1724,71 @@ const PAGES=['tonight','fav',...STK];
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const pagerEl=$('#pager');
 const pageEls=PAGES.map(k=>document.getElementById('pg-'+k));
+/* The single header and tab bar are cloned into every page so they ride that
+   page's own scroll. Ids become data-oid inside the copies, so nothing in the
+   document is duplicated by id and one state still drives all of them. */
+const HDRT=document.querySelector('#chrome>header'),NAVT=document.querySelector('#chrome>nav');
+function stripIds(root){root.querySelectorAll('[id]').forEach(n=>{n.setAttribute('data-oid',n.id);n.removeAttribute('id')})}
+const navCopies=[],hdrCopies=[];
+function oid(h,o){return h&&h.querySelector('[data-oid="'+o+'"]')}
+function allOid(o){const r=[];for(const h of hdrCopies){if(!h)continue;const e=oid(h,o);if(e)r.push(e)}return r}
+(function mountChrome(){
+ /* the popup lives once, on the body: a fixed box inside a page would be
+    positioned against that page, not against the screen */
+ const pm=document.getElementById('menu');
+ if(pm){
+  document.body.appendChild(pm);
+  pm.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
+ }
+ PAGES.forEach((k,i)=>{
+  const pg=pageEls[i];
+  if(!pg||!HDRT||!NAVT)return;
+  const h=HDRT.cloneNode(true),nv=NAVT.cloneNode(true);
+  h.removeAttribute('id');nv.removeAttribute('id');
+  stripIds(h);stripIds(nv);
+  const hm=h.querySelector('[data-oid="menu"]');
+  if(hm)hm.remove();
+  h.classList.add('hdrcopy');nv.classList.add('navcopy');nv.dataset.sig='';
+  const box=document.createElement('div');box.className='pgc';
+  pg.append(h,nv,box);
+  hdrCopies[i]=h;navCopies[i]=nv;
+ });
+ for(const h of hdrCopies){
+  if(!h)continue;
+  for(const el of h.querySelectorAll('[data-oid]')){
+   const o=el.dataset.oid;
+   if(o==='menu'||o==='sub')continue;
+   if(o==='q'){
+    el.addEventListener('input',()=>{
+     const src=document.getElementById('q');
+     if(!src)return;
+     src.value=el.value;
+     src.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    continue;
+   }
+   el.addEventListener('click',e=>{
+    const src=document.getElementById(o);
+    if(!src)return;
+    THEME_TARGET=el;
+    try{src.click()}catch(x){}
+    THEME_TARGET=null;
+   });
+  }
+  const mb=oid(h,'mn');
+  if(mb)mb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(MENUC===h)?closeMenu():openMenu(h)});
+ }
+})();
+/* the edit panel belongs under the bar of the page you are looking at */
+function placeEd(){
+ const ed=document.getElementById('ed');
+ const pg=pageEls[pageIndex(V)];
+ const nv=pg&&pg.querySelector('.navcopy');
+ if(ed&&nv&&ed.previousElementSibling!==nv)nv.after(ed);
+}
 const pDirty=PAGES.map(()=>false);
 const pageIndex=k=>{const i=PAGES.indexOf(k);return i<0?0:i};
-let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInd=null,NC=null,barGen=0,barLastT='',pMoving=0,pFirst=1;
+let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInds=[],barSets=[],NC=null,barGen=0,barLastT='',pMoving=0,pFirst=1;
 
 const pageWidth=()=>pW||(pW=pagerEl.clientWidth||window.innerWidth||390);
 /* a strip that moved in the last fifth of a second is still moving */
@@ -1728,19 +1820,20 @@ function barColours(){
  /* a tab's colour is memoised per frame; a new theme or design means the memo
     is stale, so every label is repainted with the new colours. Without this the
     active tab keeps the old theme's text colour and vanishes on the switch. */
- try{for(const b of document.querySelectorAll('#nav button'))b.__w=-1}catch(e){}
+ try{for(const set of barSets)for(const b of set)b.__w=-1}catch(e){}
 }
 /* Where each tab sits, measured against the box the underline itself lives in,
    with the strip's own horizontal scroll added in, so the two can never drift
    apart. Measured before a swipe, never during one. */
 function measureBar(){
- const nv=$('#nav');
- if(!nv||!barInd){barGeom=[];return}
+ const nv=navCopies.find(x=>x);
+ if(!nv){barGeom=[];barSets=[];return}
  const nr=nv.getBoundingClientRect(),sl=nv.scrollLeft;
  barGeom=[...nv.querySelectorAll('button')].map(b=>{
   const r=b.getBoundingClientRect();
-  return {el:b,v:b.dataset.v,cx:(r.left-nr.left)+sl+r.width/2,w:r.width};
+  return {v:b.dataset.v,cx:(r.left-nr.left)+sl+r.width/2,w:r.width};
  });
+ barSets=navCopies.map(c=>c?[...c.querySelectorAll('button')]:[]);
  pP=-1;barLastT='';
 }
 /* the labels change width when the web font arrives, when a count changes and
@@ -1750,7 +1843,7 @@ function watchBar(){
  try{
   if(!barRO)barRO=new ResizeObserver(()=>{measureBar();paintPager();syncStrip()});
   barRO.disconnect();
-  if(barInd)for(const b of barInd.parentNode.querySelectorAll('button'))barRO.observe(b);
+  if(barSets.length)for(const b of barSets[0])barRO.observe(b);
  }catch(e){}
 }
 function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){}}
@@ -1772,25 +1865,29 @@ function paintBar(p){
  const a=barGeom[i0],b=barGeom[Math.min(n-1,i0+1)];
  /* the underline sits under the tab the strip is nearest, its centre and its
     width both blended, so it never lags the finger and never jumps a gap */
- if(barInd){
-  const cx=a.cx+(b.cx-a.cx)*f,w=a.w+(b.w-a.w)*f;
-  const t='translate3d('+(cx-w/2).toFixed(2)+'px,0,0) scaleX('+w.toFixed(2)+')';
-  if(t!==barLastT){barLastT=t;barInd.style.transform=t}
- }
+ const cx=a.cx+(b.cx-a.cx)*f,w=a.w+(b.w-a.w)*f;
+ const t='translate3d('+(cx-w/2).toFixed(2)+'px,0,0) scaleX('+w.toFixed(2)+')';
+ if(t!==barLastT){barLastT=t;for(const ind of barInds)ind.style.transform=t}
  /* the two tabs either side of the finger blend colour in proportion. Colour
     only: changing a size or a glow re-rasterises the text on every frame, and
     that was the most expensive thing on the screen during a swipe. The size
     bump is a class, so it happens once, when the strip settles. */
- for(let k=0;k<n;k++){
-  const g=barGeom[k],el=g.el;
-  const w2=Math.max(0,1-Math.abs(p-k));
-  if(w2<=0.002){
-   if(el.__w!==0){el.__w=0;el.style.color='';el.style.transform='';el.style.textShadow=''}
-   continue;
+ for(const ci of [i0,i0+1]){
+  const set=barSets[ci];
+  if(!set)continue;
+  for(let k=0;k<n;k++){
+   const el=set[k];
+   if(!el)continue;
+   const g=barGeom[k];
+   const w2=Math.max(0,1-Math.abs(p-k));
+   if(w2<=0.002){
+    if(el.__w!==0){el.__w=0;el.style.color='';el.style.transform='';el.style.textShadow=''}
+    continue;
+   }
+   if(Math.abs((el.__w||0)-w2)<0.0015)continue;
+   el.__w=w2;
+   el.style.color=blend(g.v==='fav'?NC.fav:NC.mut,NC.fg,w2);
   }
-  if(Math.abs((el.__w||0)-w2)<0.0015)continue;
-  el.__w=w2;
-  el.style.color=blend(g.v==='fav'?NC.fav:NC.mut,NC.fg,w2);
  }
 }
 function paintPager(){
@@ -1829,13 +1926,16 @@ function fillPages(){
  step();
 }
 function navFollow(i){
- const nv=$('#nav'),g=barGeom&&barGeom[i];
- if(!nv||!g)return;
- const l=g.cx-g.w/2,r=g.cx+g.w/2,sl=nv.scrollLeft,cw=nv.clientWidth;
- let to=sl;
- if(r>sl+cw)to=r-cw+10;
- else if(l<sl)to=l<10?0:l-10;
- if(Math.abs(to-sl)>1)nv.scrollTo({left:to,behavior:reduceMotion.matches?'auto':'smooth'});
+ const g=barGeom&&barGeom[i];
+ if(!g)return;
+ for(const nv of navCopies){
+  if(!nv)continue;
+  const l=g.cx-g.w/2,r=g.cx+g.w/2,sl=nv.scrollLeft,cw=nv.clientWidth;
+  let to=sl;
+  if(r>sl+cw)to=r-cw+10;
+  else if(l<sl)to=l<10?0:l-10;
+  if(Math.abs(to-sl)>1)nv.scrollTo({left:to,behavior:reduceMotion.matches?'auto':'smooth'});
+ }
 }
 /* the strip has come to rest: that page is the tab */
 function onPagerSettle(){
@@ -1844,10 +1944,11 @@ function onPagerSettle(){
  if(page!==V){
   V=page;try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}
   /* the size bump is a class, so it moves once, here, and not on every frame */
-  try{const nv=$('#nav');for(const b of nv.querySelectorAll('button')){const on=b.dataset.v===V;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)}}catch(e){}
+  try{for(const nv of navCopies){if(!nv)continue;for(const b of nv.querySelectorAll('button')){const on=b.dataset.v===V;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)}}}catch(e){}
  }
  drawPage(i);
  navFollow(i);
+ try{placeEd()}catch(e){};
  clearTimeout(pFillT);
  pFillT=setTimeout(fillPages,160);
 }
@@ -1878,6 +1979,7 @@ function openPager(){
  pScrollAt=0;pP=-1;barLastT='';
  paintPager();
  navFollow(i);
+ try{placeEd()}catch(e){}
 }
 pagerEl.addEventListener('scroll',onPagerScroll,{passive:true});
 if('onscrollend' in window)pagerEl.addEventListener('scrollend',()=>{clearTimeout(pSettleT);onPagerSettle()},{passive:true});
