@@ -144,9 +144,13 @@ header{flex:none;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justi
 .hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
 .hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:-4px -4px 0 0}
 #th{flex:none;background:transparent;border:0;color:var(--gold);font-size:26px;line-height:1;min-width:50px;min-height:50px;padding:0;border-radius:10px;display:grid;place-items:center}
-#mn{min-width:48px;min-height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--gold);font-size:21px;line-height:1;display:grid;place-items:center;letter-spacing:0}
-#mn:hover{border-color:var(--gold)}
-#mn[aria-expanded="true"]{border-color:var(--gold);color:var(--fg)}
+/* the overflow button is the three dots alone: no box, no border, no fill.
+   The hit area is 44px tall, and the negative margins keep the header the
+   exact height it was, so the dots sit where they always sat. */
+#mn{min-width:48px;height:44px;margin:-3px 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--gold);font-size:21px;line-height:1;display:grid;place-items:center;letter-spacing:0}
+#mn:hover{color:var(--fg)}
+#mn[aria-expanded="true"]{color:var(--fg)}
+#mn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
 #menu{position:fixed;z-index:45;min-width:190px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
 #menu button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:11px 12px;min-height:44px;font-size:14px;color:var(--fg);letter-spacing:.01em}
 #menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--gold) 18%,transparent);border:0;outline:none}
