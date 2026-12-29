@@ -139,7 +139,7 @@ html,body{overflow:hidden;overscroll-behavior:none;max-width:100%;touch-action:m
 body{height:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 Jost,system-ui,sans-serif}
-.w{max-width:1100px;margin:0 auto;padding:0 16px;height:100%;display:flex;flex-direction:column;min-height:0}
+.w{position:relative;max-width:1100px;margin:0 auto;padding:0 16px;height:100%;display:flex;flex-direction:column;min-height:0}
 header{flex:none;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
 .hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%}
 .hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
@@ -301,12 +301,12 @@ h2{font-size:18px;margin:32px 0 16px}
    which is already below the status bar - and the cards pass under it. No
    scroll listener, no second scroll container, no height change when it pins:
    the bar's own padding is what makes the pinned block opaque. */
-#chrome{display:none}
+#chrome{display:none}#bar{position:absolute;left:16px;right:16px;top:0;z-index:30;background:var(--bg);will-change:transform}.pg{padding-top:var(--chromeH,231px)}.pgc{min-height:calc(100% + var(--chromeH,231px))}
 .hdrcopy{padding:16px 0 16px}
 .navcopy{position:sticky;top:0;z-index:20;background:var(--bg)}
 .fvt{color:#e0526b}
 .fvt.on{border-color:#e0526b!important}
-.pg.favs{background:radial-gradient(ellipse at 50% 0,rgba(224,82,107,.15),transparent 60%)}
+#pager.favs{background:radial-gradient(ellipse at 50% 0,rgba(224,82,107,.15),transparent 60%)}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .fg.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .fc{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#3a0f1a,#12090c);box-shadow:0 0 0 1px #e0526b66,0 6px 18px #e0526b22;transition:transform .25s,box-shadow .25s}
@@ -1749,7 +1749,7 @@ const pageEls=PAGES.map(k=>document.getElementById('pg-'+k));
 const HDRT=document.querySelector('#chrome>header'),NAVT=document.querySelector('#chrome>nav');
 function stripIds(root){root.querySelectorAll('[id]').forEach(n=>{n.setAttribute('data-oid',n.id);n.removeAttribute('id')})}
 const navCopies=[],hdrCopies=[];
-function oid(h,o){return h&&h.querySelector('[data-oid="'+o+'"]')}
+function oid(h,o){return h&&(h.querySelector('[data-oid="'+o+'"]')||h.querySelector('#'+o))}
 function allOid(o){const r=[];for(const h of hdrCopies){if(!h)continue;const e=oid(h,o);if(e)r.push(e)}return r}
 (function mountChrome(){
  /* the popup lives once, on the body: a fixed box inside a page would be
@@ -1759,51 +1759,31 @@ function allOid(o){const r=[];for(const h of hdrCopies){if(!h)continue;const e=o
   document.body.appendChild(pm);
   pm.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
  }
- PAGES.forEach((k,i)=>{
-  const pg=pageEls[i];
-  if(!pg||!HDRT||!NAVT)return;
-  const h=HDRT.cloneNode(true),nv=NAVT.cloneNode(true);
-  h.removeAttribute('id');nv.removeAttribute('id');
-  stripIds(h);stripIds(nv);
-  const hm=h.querySelector('[data-oid="menu"]');
-  if(hm)hm.remove();
-  h.classList.add('hdrcopy');nv.classList.add('navcopy');nv.dataset.sig='';
-  const box=document.createElement('div');box.className='pgc';
-  pg.append(h,nv,box);
-  hdrCopies[i]=h;navCopies[i]=nv;
- });
- for(const h of hdrCopies){
-  if(!h)continue;
-  for(const el of h.querySelectorAll('[data-oid]')){
-   const o=el.dataset.oid;
-   if(o==='menu'||o==='sub')continue;
-   if(o==='q'){
-    el.addEventListener('input',()=>{
-     const src=document.getElementById('q');
-     if(!src)return;
-     src.value=el.value;
-     src.dispatchEvent(new Event('input',{bubbles:true}));
-    });
-    continue;
-   }
-   el.addEventListener('click',e=>{
-    const src=document.getElementById(o);
-    if(!src)return;
-    THEME_TARGET=el;
-    try{src.click()}catch(x){}
-    THEME_TARGET=null;
-   });
-  }
-  const mb=oid(h,'mn');
-  if(mb)mb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(MENUC===h)?closeMenu():openMenu(h)});
+ /* one header and one bar, mounted once, above the strip. They never move
+    sideways: only the content below the bar swipes. Each page keeps a .pgc box
+    for its list so the edit panel can sit above it and survive a redraw. */
+ for(const pg of pageEls){
+  if(!pg)continue;
+  const box=document.createElement('div');
+  box.className='pgc';
+  while(pg.firstChild)box.appendChild(pg.firstChild);
+  pg.appendChild(box);
  }
+ const bar=document.createElement('div');
+ bar.id='bar';
+ HDRT.classList.add('hdrcopy');
+ NAVT.classList.add('navcopy');
+ bar.append(HDRT,NAVT);
+ pagerEl.parentNode.insertBefore(bar,pagerEl);
+ hdrCopies[0]=HDRT;navCopies[0]=NAVT;
+ const mnb=HDRT.querySelector('#mn');
+ if(mnb)mnb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();(MENUC===HDRT)?closeMenu():openMenu(HDRT)});
 })();
 /* the edit panel belongs under the bar of the page you are looking at */
 function placeEd(){
  const ed=document.getElementById('ed');
  const pg=pageEls[pageIndex(V)];
- const nv=pg&&pg.querySelector('.navcopy');
- if(ed&&nv&&ed.previousElementSibling!==nv)nv.after(ed);
+ if(ed&&pg&&ed.parentNode!==pg)pg.insertBefore(ed,pg.firstChild);
 }
 const pDirty=PAGES.map(()=>false);
 const pageIndex=k=>{const i=PAGES.indexOf(k);return i<0?0:i};
@@ -1814,6 +1794,28 @@ const pageWidth=()=>pW||(pW=pagerEl.clientWidth||window.innerWidth||390);
 const pagerBusy=()=>Date.now()-pScrollAt<220;
 function currentPage(){
  return PAGES[Math.max(0,Math.min(PAGES.length-1,Math.round(pPos)))];
+}
+/* The header rides the active page's scroll: it slides up out of the way, the
+   bar stops at the top, and the header comes back only when the page scrolls
+   back up. One number, written once per scroll frame, on one element. */
+let chromeH=0,hdrH=0,cY=0,cRAF=0;
+function measureChrome(){
+ const bar=$('#bar');
+ if(!bar)return;
+ chromeH=bar.getBoundingClientRect().height;
+ hdrH=HDRT?HDRT.getBoundingClientRect().height:0;
+ try{document.documentElement.style.setProperty('--chromeH',chromeH.toFixed(1)+'px')}catch(e){}
+ applyChrome();
+}
+function applyChrome(){
+ cRAF=0;
+ const bar=$('#bar');
+ if(!bar)return;
+ bar.style.transform='translate3d(0,'+(-Math.min(cY,hdrH)).toFixed(1)+'px,0)';
+}
+function setChrome(top){
+ cY=top>0?top:0;
+ if(!cRAF)cRAF=requestAnimationFrame(applyChrome);
 }
 
 /* --- the top bar, from one decimal: 1.4 is 40% of the way from tab 1 to tab 2 --- */
@@ -1864,7 +1866,7 @@ function watchBar(){
   if(barSets.length)for(const b of barSets[0])barRO.observe(b);
  }catch(e){}
 }
-function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){};try{fitAll(true)}catch(e){}}
+function remeasure(){try{measureChrome();measureBar();paintPager();syncStrip()}catch(e){};try{fitAll(true)}catch(e){}}
 /* ---- one card height ----------------------------------------------------
    A card's title and meta line are each one line. If a line is wider than its
    card, that line's type shrinks until it fits, down to a readable minimum;
@@ -2021,6 +2023,18 @@ function onPagerSettle(){
   try{for(const nv of navCopies){if(!nv)continue;for(const b of nv.querySelectorAll('button')){const on=b.dataset.v===V;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)}}}catch(e){}
  }
  drawPage(i);
+ /* after the page is drawn and its length is known: a tab that arrives with the
+    header hidden starts at the top of its list, just under the bar */
+ const pel=pageEls[i];
+ if(pel){
+  /* the page has just been drawn; its cards settle their real heights on the
+     next frame, so the fit and the scroll happen there, not here */
+  requestAnimationFrame(()=>{
+   if(cY>=hdrH-0.5)pel.scrollTop=hdrH;
+   setChrome(pel.scrollTop);
+  });
+ }
+ try{pagerEl.classList.toggle('favs',PAGES[i]==='fav')}catch(e){}
  navFollow(i);
  try{placeEd()}catch(e){};
  clearTimeout(pFillT);
@@ -2136,6 +2150,7 @@ function openPager(){
  pW=0;
  const i=pageIndex(V);
  pPos=i;
+ measureChrome();
  /* a cold open starts at the top of the list it opens on: the strip is a
     scroller of its own now, and a position left over from another visit would
     tuck the first row under the tab bar */
@@ -2143,8 +2158,15 @@ function openPager(){
  pScrollAt=0;pP=-1;barLastT='';
  paintPager();
  navFollow(i);
+ setChrome(pageEls[i]?pageEls[i].scrollTop:0);
  try{placeEd()}catch(e){}
 }
+pagerEl.addEventListener('scroll',e=>{
+ const t=e.target;
+ if(!t||t.nodeType!==1||!t.classList||!t.classList.contains('pg'))return;
+ if(t!==pageEls[pageIndex(currentPage())])return;
+ setChrome(t.scrollTop);
+},{passive:true,capture:true});
 pagerEl.addEventListener('pointerdown',onPagerDown,{passive:true});
 pagerEl.addEventListener('pointermove',onPagerMove,{passive:true});
 pagerEl.addEventListener('pointerup',onPagerUp,{passive:true});
