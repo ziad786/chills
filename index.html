@@ -296,6 +296,24 @@ h2{font-size:18px;margin:32px 0 16px}
 .fc.top{box-shadow:0 0 0 2px #d4af5f,0 0 22px #e0526b66;animation:fvg 3s ease-in-out infinite}
 @keyframes fvg{50%{box-shadow:0 0 0 2px #f1d78a,0 0 34px #e0526baa}}
 .fv{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(120,20,40,.75),rgba(5,2,3,.95));backdrop-filter:blur(6px);overflow:hidden;cursor:pointer}
+/* The edge glow on a show opened from Favorites: the light comes from the rim
+   of the screen, never from the picture. It sits behind everything, cannot take
+   a tap, and stops well before the poster: the side bands stay at 40px and the
+   poster's own edge is 47px from the screen edge at 390 wide, so the photo is
+   never tinted. It runs once on open and then holds - no loop, nothing to pay
+   for while he is looking at a picture. */
+.pvglow{position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  linear-gradient(to right,color-mix(in srgb,var(--add,#e50914) 44%,transparent),transparent 40px) left top/40px 100% no-repeat,
+  linear-gradient(to left,color-mix(in srgb,var(--add,#e50914) 44%,transparent),transparent 40px) right top/40px 100% no-repeat,
+  linear-gradient(to bottom,color-mix(in srgb,var(--add,#e50914) 62%,transparent),transparent 64px) left top/100% 64px no-repeat,
+  linear-gradient(to top,color-mix(in srgb,var(--add,#e50914) 62%,transparent),transparent 64px) left bottom/100% 64px no-repeat,
+  linear-gradient(to bottom,color-mix(in srgb,var(--add,#e50914) 15%,transparent),transparent 200px) left top/100% 200px no-repeat,
+  linear-gradient(to top,color-mix(in srgb,var(--add,#e50914) 15%,transparent),transparent 200px) left bottom/100% 200px no-repeat;
+ box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--add,#e50914) 62%,transparent),inset 0 0 26px -4px color-mix(in srgb,var(--add,#e50914) 50%,transparent);
+ animation:pvGlowIn .62s cubic-bezier(.2,.7,.3,1) both}
+@keyframes pvGlowIn{from{transform:scale(1.14);opacity:.2}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pvglow{animation:none}}
 .fz{position:relative;width:min(300px,76vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#3a0f1a,#12090c);box-shadow:0 0 0 2px #d4af5f,0 0 60px #e0526b99;animation:fvin .7s cubic-bezier(.2,1.3,.3,1) both}
 .fz img{width:100%;height:100%;object-fit:cover;display:block}
 .fz:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,4,6,.96))}
@@ -1020,10 +1038,19 @@ async function makePhoto(){
   o.scrollIntoView({behavior:'smooth'});if(st)st.textContent='';
  }catch(e){if(st)st.textContent='Could not make the picture. Try again.'}
  if(b)b.disabled=false}
+/* Which full-screen show views carry the edge glow. Favorites is on today;
+   switching it on for the picture-first view later is one flag, no new code. */
+const GLOWVIEW={fav:true,show:false};
+function edgeGlow(el,on){
+ if(!el||!on)return;
+ const d=document.createElement('div');d.className='pvglow';d.setAttribute('aria-hidden','true');
+ el.insertBefore(d,el.firstChild);
+}
 function openFav(id){const s=S.shows.find(x=>x.id===id);if(!s)return;const fv=$('#fv');
  fv.hidden=false;
  const meta=[s.g+(s.sg?' › '+s.sg:''),pls(s).join(' / '),s.ep?s.ep+' eps':''].filter(Boolean).join(' · ');
  fv.innerHTML=`<div class="fb"></div><div class="fz">${picMid(s)?`<img src="${picMid(s)}" alt="" decoding="async">`:''}<div class="fi"><b>${esc(s.t)}</b><i>${'♥'.repeat(s.fv)}</i><div class="fm">${esc(meta)}</div>${s.r!==''?`<div class="fr">My rating ${s.r}/10</div>`:''}${s.n?`<div class="fm">${esc(s.n)}</div>`:''}</div></div><div class="fx"><button class="chip" data-edfv="${s.id}" style="margin-bottom:8px;color:#f4e9d8">✎ Edit / change picture</button><br>tap anywhere to close</div>`;
+ edgeGlow(fv,GLOWVIEW.fav);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<16;i++){const h=document.createElement('span');h.className='fh';h.textContent='♥';h.style.cssText='left:'+(Math.random()*100)+'%;font-size:'+(12+Math.random()*22)+'px;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s';fv.appendChild(h)}}
 function tonight(){
  const w=S.shows.filter(s=>s.st==='watching'),cs=S.shows.find(s=>s.id===S.cs);
