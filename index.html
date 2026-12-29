@@ -155,7 +155,7 @@ button:hover{border-color:var(--gold)}
 .finput{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .pri{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:500}
 nav{position:relative;flex:none;display:flex;gap:4px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
-nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:6px 12px 8px;transform-origin:50% 50%}
+nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:6px 12px 8px}
 nav button.on{color:var(--fg)}
 nav b{font-weight:400;font-size:11px;color:var(--gold);margin-left:4px}
 .lead{color:var(--mut);max-width:620px;margin:16px 0 20px;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
@@ -168,7 +168,7 @@ nav b{font-weight:400;font-size:11px;color:var(--gold);margin-left:4px}
 h2{font:600 24px "Cormorant Garamond",Georgia,serif;margin:26px 0 10px;color:var(--gold)}
 h2 small{font:400 12px Jost,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:.08em;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap,12px)}
-.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:12px 14px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s}
+.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:12px 14px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 64px}
 .card:hover{transform:translateY(-2px);border-top-color:var(--gold);box-shadow:0 0 calc(6px + var(--glow,40)*.6px) calc(var(--glow,40)*.05px) color-mix(in srgb,var(--g,var(--gold)) calc(var(--glow,40)*1%),transparent)}
 .card h3{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 34px 4px 0}
 .rt{position:absolute;top:10px;right:12px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
@@ -288,6 +288,11 @@ h2{font-size:18px;margin:16px 0 8px}
 @media (max-width:600px){.fg,.fg.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fc .ft b{font-size:14px}}
 /* the underline under the top bar: one element, moved and widened from the
    strip's own scroll position, so it is never a bar that lags the finger */
+/* while the strip is under a finger nothing decorative is painted: no card
+   shadows, no hover transitions, no glow animation running on the tiles */
+#pager.moving .card{transition:none;box-shadow:none}
+#pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
+#pager.moving .fc.top{animation:none}
 #navind{position:absolute;left:0;bottom:4px;width:1px;height:2px;border-radius:1px;background:var(--gold);transform-origin:0 50%;pointer-events:none;will-change:transform}
 :root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
@@ -946,6 +951,7 @@ function navDraw(){
   nv.dataset.sig=sig;
   barInd=$('#navind');
   measureBar();
+  watchBar();
  }
  /* the theme or the design may have moved the two colours since the last
     frame, so they are read again here and the bar repaints from them */
@@ -1616,7 +1622,7 @@ const pagerEl=$('#pager');
 const pageEls=PAGES.map(k=>document.getElementById('pg-'+k));
 const pDirty=PAGES.map(()=>false);
 const pageIndex=k=>{const i=PAGES.indexOf(k);return i<0?0:i};
-let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInd=null,NC=null,barGen=0;
+let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInd=null,NC=null,barGen=0,barLastT='',pMoving=0,pFirst=1;
 
 const pageWidth=()=>pW||(pW=pagerEl.clientWidth||window.innerWidth||390);
 /* a strip that moved in the last fifth of a second is still moving */
@@ -1646,15 +1652,41 @@ function barColours(){
  barGen++;
  pP=-1;
 }
-/* where each tab sits in the strip: measured once after the strip is built */
+/* Where each tab sits, measured against the box the underline itself lives in,
+   with the strip's own horizontal scroll added in, so the two can never drift
+   apart. Measured before a swipe, never during one. */
 function measureBar(){
  const nv=$('#nav');
- barGeom=barInd?[...nv.querySelectorAll('button')].map(b=>({el:b,v:b.dataset.v,cx:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth})):[];
- pP=-1;
+ if(!nv||!barInd){barGeom=[];return}
+ const nr=nv.getBoundingClientRect(),sl=nv.scrollLeft;
+ barGeom=[...nv.querySelectorAll('button')].map(b=>{
+  const r=b.getBoundingClientRect();
+  return {el:b,v:b.dataset.v,cx:(r.left-nr.left)+sl+r.width/2,w:r.width};
+ });
+ pP=-1;barLastT='';
+}
+/* the labels change width when the web font arrives, when a count changes and
+   when the phone is turned: every one of those re-measures the strip */
+let barRO=null;
+function watchBar(){
+ try{
+  if(!barRO)barRO=new ResizeObserver(()=>{measureBar();paintPager();syncStrip()});
+  barRO.disconnect();
+  if(barInd)for(const b of barInd.parentNode.querySelectorAll('button'))barRO.observe(b);
+ }catch(e){}
+}
+function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){}}
+/* after a font swap or a resize the strip can be left between two pages, which
+   shows the next list at the edge of the one you are on */
+function syncStrip(){
+ try{
+  if(!pagerEl||pagerBusy())return;
+  const want=pageIndex(V)*pageWidth();
+  if(Math.abs(pagerEl.scrollLeft-want)>1)pagerEl.scrollLeft=want;
+ }catch(e){}
 }
 function paintBar(p){
  if(!barGeom||!barGeom.length||!NC)return;
- if(pP>=0&&Math.abs(p-pP)<0.0012)return;
  pP=p;
  const n=barGeom.length;
  const i0=Math.max(0,Math.min(n-1,Math.floor(p)));
@@ -1664,28 +1696,31 @@ function paintBar(p){
     width both blended, so it never lags the finger and never jumps a gap */
  if(barInd){
   const cx=a.cx+(b.cx-a.cx)*f,w=a.w+(b.w-a.w)*f;
-  barInd.style.transform='translate3d('+(cx-w/2).toFixed(2)+'px,0,0) scaleX('+w.toFixed(2)+')';
+  const t='translate3d('+(cx-w/2).toFixed(2)+'px,0,0) scaleX('+w.toFixed(2)+')';
+  if(t!==barLastT){barLastT=t;barInd.style.transform=t}
  }
- /* each tab blends toward the one you are on - colour, a soft glow and size -
-    by how far the strip has moved toward it: 60 and 40 at 1.4, not all and none */
+ /* the two tabs either side of the finger blend colour in proportion. Colour
+    only: changing a size or a glow re-rasterises the text on every frame, and
+    that was the most expensive thing on the screen during a swipe. The size
+    bump is a class, so it happens once, when the strip settles. */
  for(let k=0;k<n;k++){
   const g=barGeom[k],el=g.el;
   const w2=Math.max(0,1-Math.abs(p-k));
-  if(w2<=0.001){
-   if(el.__w!==0||el.__g!==barGen){el.style.color='';el.style.transform='';el.style.textShadow='';el.__w=0;el.__g=barGen}
+  if(w2<=0.002){
+   if(el.__w!==0){el.__w=0;el.style.color='';el.style.transform='';el.style.textShadow=''}
    continue;
   }
-  if(el.__g===barGen&&Math.abs((el.__w||0)-w2)<0.004)continue;
-  el.__w=w2;el.__g=barGen;
+  if(Math.abs((el.__w||0)-w2)<0.0015)continue;
+  el.__w=w2;
   el.style.color=blend(g.v==='fav'?NC.fav:NC.mut,NC.fg,w2);
-  el.style.transform=w2>=0.999?'':'scale('+(1+0.06*w2).toFixed(3)+')';
-  el.style.textShadow=w2>0.03?'0 0 '+(7*w2).toFixed(1)+'px rgba('+NC.gold[0]+','+NC.gold[1]+','+NC.gold[2]+','+(0.42*w2).toFixed(3)+')':'';
  }
 }
 function paintPager(){
  pRAF=0;
- const W=pageWidth();
- paintBar(W?pagerEl.scrollLeft/W:0);
+ /* read the strip first, then write: a write before the read would force the
+    browser to flush layout in the middle of a frame */
+ const sl=pagerEl.scrollLeft,W=pageWidth();
+ paintBar(W?sl/W:0);
 }
 /* one list, drawn only if it is out of date, and put back where it was */
 function drawPage(i){
@@ -1726,8 +1761,13 @@ function navFollow(i){
 }
 /* the strip has come to rest: that page is the tab */
 function onPagerSettle(){
+ if(pMoving){pMoving=0;try{pagerEl.classList.remove('moving')}catch(e){}}
  const page=currentPage(),i=pageIndex(page);
- if(page!==V){V=page;try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}}
+ if(page!==V){
+  V=page;try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}
+  /* the size bump is a class, so it moves once, here, and not on every frame */
+  try{const nv=$('#nav');for(const b of nv.querySelectorAll('button')){const on=b.dataset.v===V;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)}}catch(e){}
+ }
  drawPage(i);
  navFollow(i);
  clearTimeout(pFillT);
@@ -1735,6 +1775,7 @@ function onPagerSettle(){
 }
 function onPagerScroll(){
  pScrollAt=Date.now();
+ if(!pMoving){pMoving=1;try{pagerEl.classList.add('moving')}catch(e){}}
  if(!pRAF)pRAF=requestAnimationFrame(paintPager);
  clearTimeout(pSettleT);
  pSettleT=setTimeout(onPagerSettle,150);
@@ -1752,13 +1793,24 @@ function openPager(){
  pW=0;
  const i=pageIndex(V);
  pagerEl.scrollLeft=i*pageWidth();
- pScrollAt=0;pP=-1;
+ /* a cold open starts at the top of the list it opens on: the strip is a
+    scroller of its own now, and a position left over from another visit would
+    tuck the first row under the tab bar */
+ if(pFirst){pFirst=0;const el=pageEls[i];if(el&&el.scrollTop)el.scrollTop=0}
+ pScrollAt=0;pP=-1;barLastT='';
  paintPager();
  navFollow(i);
 }
 pagerEl.addEventListener('scroll',onPagerScroll,{passive:true});
 if('onscrollend' in window)pagerEl.addEventListener('scrollend',()=>{clearTimeout(pSettleT);onPagerSettle()},{passive:true});
 addEventListener('resize',()=>{pW=0;measureBar();openPager()});
+/* the web font is a late arrival and it changes every label's width */
+try{
+ if(document.fonts){
+  document.fonts.ready.then(remeasure).catch(()=>{});
+  document.fonts.addEventListener('loadingdone',remeasure);
+ }
+}catch(e){}
 addEventListener('pageshow',()=>{pW=0;openPager()});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
