@@ -7,7 +7,8 @@
    copy is shown at once and the newest build is fetched behind it, a page is
    stored only once a whole, complete copy has arrived, and the bundled posters
    live in their own cached file. */
-const V = 'chills-v1';
+const CACHE_PREFIX = 'chills-';
+const V = CACHE_PREFIX + 'v1';
 const PAGE = './index.html';
 const SHELL = [PAGE, './posters.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -46,7 +47,7 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     try{
       const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k.indexOf('chills-') === 0 && k !== V).map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.indexOf(CACHE_PREFIX) === 0 && k !== V).map(k => caches.delete(k)));
     }catch(x){}
     try{ await self.clients.claim(); }catch(x){}
   })());

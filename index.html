@@ -7,17 +7,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem("chls-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* Chills keeps every key, database and cache name it owns in this one block.
+   The app shares github.io with the Watchlist, so nothing here may ever be a
+   bare name: change the prefix and the app moves its whole namespace at once. */
+var CHILLS_NS='chls-';
+var CHILLS_CACHE='chills-';
+var CHILLS_KEYS={list:'v1',snaps:'snaps',ver:'v',theme:'theme',boot:'boot',design:'design',undo:'undo',dirty:'dirty',pic:'pic:',db:'pics'};
+function CHILLS_K(n){return CHILLS_NS+CHILLS_KEYS[n]}
+</script>
+<script>try{var t=localStorage.getItem(CHILLS_K('theme'));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 /* A start that never finishes is remembered. The next open counts it, and a few
    of those in a row means the copy on this phone is bad: the app offers to
    repair itself instead of showing a splash that goes nowhere. */
 (function(){
  try{
-  var raw=localStorage.getItem('chls-boot'),n=0;
+  var raw=localStorage.getItem(CHILLS_K('boot')),n=0;
   try{n=(JSON.parse(raw||'{}').n|0)}catch(e){n=0}
   n=n+1;
-  localStorage.setItem('chls-boot',JSON.stringify({n:n,t:Date.now()}));
+  localStorage.setItem(CHILLS_K('boot'),JSON.stringify({n:n,t:Date.now()}));
   if(n>=3)window.__wlBootFail=1;
  }catch(e){}
 })();
@@ -46,7 +55,7 @@
  }
  window.__wlOk=function(){
   done=true;
-  try{localStorage.setItem('chls-boot',JSON.stringify({n:0,t:Date.now()}))}catch(e){}
+  try{localStorage.setItem(CHILLS_K('boot'),JSON.stringify({n:0,t:Date.now()}))}catch(e){}
   try{var d=document.querySelector('#wlf');if(d&&d.parentNode)d.parentNode.remove()}catch(e){}
  };
  /* the same repair the reset page does, without needing another page: drop the
@@ -55,8 +64,8 @@
   try{btn.disabled=true;btn.textContent='Repairing\u2026'}catch(e){}
   var work=[];
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)work.push(navigator.serviceWorker.getRegistrations().then(function(rs){var own=new URL('./',location.href).href;return Promise.all(rs.filter(function(r){return r.scope===own}).map(function(r){return r.unregister()}))}))}catch(e){}
-  try{if(window.caches&&caches.keys)work.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('chills-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
-  Promise.all(work).then(function(){try{localStorage.setItem('chls-boot',JSON.stringify({n:0,t:Date.now()}))}catch(e){}location.reload()},function(){location.reload()});
+  try{if(window.caches&&caches.keys)work.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf(CHILLS_CACHE)===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
+  Promise.all(work).then(function(){try{localStorage.setItem(CHILLS_K('boot'),JSON.stringify({n:0,t:Date.now()}))}catch(e){}location.reload()},function(){location.reload()});
  }
  window.__wlRepair=repair;
  function drawn(){var m=document.getElementById('main');return !!(m&&m.childNodes.length)}
@@ -541,7 +550,7 @@ function idbOpen(){
   let r,settled=false;
   const fail=why=>{if(settled)return;settled=true;IDBP=null;rej(new Error(why||'idb'))};
   const timer=setTimeout(()=>fail('idb timeout'),2500);
-  try{r=indexedDB.open('chls-pics',1)}catch(e){clearTimeout(timer);fail('idb');return}
+  try{r=indexedDB.open(CHILLS_K('db'),1)}catch(e){clearTimeout(timer);fail('idb');return}
   r.onupgradeneeded=()=>{try{const d=r.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p')}catch(e){}};
   r.onsuccess=()=>{clearTimeout(timer);if(settled)return;settled=true;res(r.result)};
   r.onerror=()=>{clearTimeout(timer);fail('idb')};
@@ -622,9 +631,9 @@ async function picsInit(){
     A legacy copy is only deleted once the new one is confirmed stored. */
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  try{
-  const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('chls-pic:')===0)ks.push(k)}
+  const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(CHILLS_K('pic'))===0)ks.push(k)}
   for(const k of ks){
-   const id=k.slice(9),u=localStorage.getItem(k);
+   const id=k.slice(CHILLS_K('pic').length),u=localStorage.getItem(k);
    if(!id||!(u&&u.indexOf('data:image/')===0)){try{localStorage.removeItem(k)}catch(e){}continue}
    if(PICS.has(id)&&PICS.get(id).b){try{localStorage.removeItem(k)}catch(e){}continue}
    let ok=false;
@@ -667,26 +676,26 @@ const EPC={"Peaky Blinders":36,"Friends":236,"Supernatural":327,"Snowfall":60,"A
 const epk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const EPCM=(()=>{const m={};for(const k in EPC)m[epk(k)]=EPC[k];return m})();
 function seed(){return SEED.split('\n').map((l,i)=>{let[t,g,p,r,a,st,ep]=l.split('|');if(a==='hold'||a==='dropped'){st=a;a=''}return{id:'s'+i,t,g:g==='Teen'?'Drama':g,sg:g==='Teen'?'Teen':'',p,r:r?+r:'',ep:ep?+ep:'',n:'',a:(a||'').split('/').join(', '),st:st||'watched',c:COMFORT.includes(t)?1:0,ts:i}})}
-const KEY='chls-v1';
-const SNAP='chls-snaps';
+const KEY=CHILLS_K('list');
+const SNAP=CHILLS_K('snaps');
 const snapRead=()=>{try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const snapWrite=a=>{try{localStorage.setItem(SNAP,JSON.stringify(a));return true}catch(e){return false}};
 const snapOK=x=>{try{const o=JSON.parse(x.b);return !!(o&&o.s&&Array.isArray(o.s.shows)&&o.s.shows.length)}catch(e){return false}};
-let S,V=(()=>{try{return localStorage.getItem('chls-v')||'watched'}catch(e){return'watched'}})(),Q='',GF='',SO='r',TP='';
+let S,V=(()=>{try{return localStorage.getItem(CHILLS_K('v'))||'watched'}catch(e){return'watched'}})(),Q='',GF='',SO='r',TP='';
 const FONTS=[['Cormorant Garamond','"Cormorant Garamond",Georgia,serif'],['Cinzel','Cinzel,Georgia,serif'],['Playfair Display','"Playfair Display",Georgia,serif'],['Jost','Jost,system-ui,sans-serif'],['Josefin Sans','"Josefin Sans",system-ui,sans-serif'],['Inter','Inter,system-ui,sans-serif'],['Georgia','Georgia,serif'],['Courier','"Courier New",monospace'],['Impact','Impact,"Arial Narrow",sans-serif']];
 const GC0={...COL},DD={fh:0,fb:3,rad:'normal',gap:'normal',tint:12,glow:40};
 let D={...DD},EDIT=false;
-try{D={...DD,...JSON.parse(localStorage.getItem('chls-design')||'{}')}}catch(e){}
+try{D={...DD,...JSON.parse(localStorage.getItem(CHILLS_K('design'))||'{}')}}catch(e){}
 D.c={...(D.c||{})};D.gc={...(D.gc||{})};
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const saveD=()=>{try{localStorage.setItem('chls-design',JSON.stringify(D))}catch(e){}save()};
+const saveD=()=>{try{localStorage.setItem(CHILLS_K('design'),JSON.stringify(D))}catch(e){}save()};
 /* design draft: D is what you see, BASE is what is saved. Nothing is written until Apply. */
 const cloneD=o=>JSON.parse(JSON.stringify(o));
 const canon=o=>JSON.stringify({fh:o.fh,fb:o.fb,rad:o.rad,gap:o.gap,tint:o.tint,glow:o.glow,c:o.c||{},gc:o.gc||{}});
 let BASE=cloneD(D),UNDO=[];
-try{const u=JSON.parse(localStorage.getItem('chls-undo')||'[]');if(Array.isArray(u))UNDO=u.filter(x=>x&&typeof x==='object'&&'fh' in x).slice(-8)}catch(e){}
+try{const u=JSON.parse(localStorage.getItem(CHILLS_K('undo'))||'[]');if(Array.isArray(u))UNDO=u.filter(x=>x&&typeof x==='object'&&'fh' in x).slice(-8)}catch(e){}
 const dirty=()=>canon(D)!==canon(BASE);
-const saveU=()=>{try{localStorage.setItem('chls-undo',JSON.stringify(UNDO))}catch(e){}};
+const saveU=()=>{try{localStorage.setItem(CHILLS_K('undo'),JSON.stringify(UNDO))}catch(e){}};
 function pushU(sn){UNDO.push(sn);if(UNDO.length>8)UNDO.shift();saveU()}
 function bar(){const b=$('#db');if(!b)return;const d=dirty();
  b.hidden=!(d||(EDIT&&UNDO.length));
@@ -696,7 +705,7 @@ function bar(){const b=$('#db');if(!b)return;const d=dirty();
 function commitD(){if(!dirty())return;pushU(cloneD(BASE));BASE=cloneD(D);saveD();applyD();ed();render()}
 function discardD(){D=cloneD(BASE);applyD();ed();render()}
 function undoD(){if(!UNDO.length)return;D=cloneD(UNDO.pop());saveU();BASE=cloneD(D);saveD();applyD();ed();render()}
-function resetD(){pushU(cloneD(BASE));D={...DD,c:{},gc:{}};BASE=cloneD(D);try{localStorage.removeItem('chls-design')}catch(x){}applyD();save();ed();render()}
+function resetD(){pushU(cloneD(BASE));D={...DD,c:{},gc:{}};BASE=cloneD(D);try{localStorage.removeItem(CHILLS_K('design'))}catch(x){}applyD();save();ed();render()}
 function applyD(){const r=document.documentElement.style;
  r.setProperty('--fh',FONTS[D.fh][1]);r.setProperty('--fb',FONTS[D.fb][1]);
  r.setProperty('--rad',{sharp:'0px',normal:'6px',soft:'16px'}[D.rad]);
@@ -716,7 +725,7 @@ if(!S||!Array.isArray(S.shows)||(S.shows.length===0&&!S.cleared&&snapRead().some
  const g=snapRead().find(snapOK);
  if(g){try{const o=JSON.parse(g.b),prev=localStorage.getItem(KEY);
   S=o.s;BKREST=g.t;
-  if(o.d&&localStorage.getItem('chls-design')==null){D={...DD,...o.d};D.c={...(D.c||{})};D.gc={...(D.gc||{})};BASE=cloneD(D);try{localStorage.setItem('chls-design',JSON.stringify(D))}catch(e){}}
+  if(o.d&&localStorage.getItem(CHILLS_K('design'))==null){D={...DD,...o.d};D.c={...(D.c||{})};D.gc={...(D.gc||{})};BASE=cloneD(D);try{localStorage.setItem(CHILLS_K('design'),JSON.stringify(D))}catch(e){}}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   window.__bkUndo=()=>{try{prev==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,prev)}catch(e){};location.reload()};
  }catch(e){S=null}
@@ -728,8 +737,8 @@ S.shows.forEach(s=>{if(s.g==='Teen'){s.g='Drama';s.sg='Teen'}});
 S.mig=S.mig||[];if(!S.mig.includes('deuce')){if(!S.shows.some(s=>/^the deuce$/i.test(s.t.trim())))S.shows.push({id:'s-deuce',t:'The Deuce',g:'Drama',sg:'',p:'Max',r:'',ep:'',n:'',a:'',st:'watched',c:0,ts:Date.now()});S.mig.push('deuce');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.mig.includes('tw1')){const have=new Set(S.shows.map(s=>s.t.trim().toLowerCase()));[['East of Eden','Drama',''],['1923','Historical','Paramount+'],['The Americans','Thriller',''],['Rick and Morty','Anime',''],['Goblin','K-Drama',''],['Beef','Drama','Netflix'],['Mob Land','Crime','Paramount+'],['Arrested Development','Comedy','']].forEach(([t,g,p],i)=>{if(!have.has(t.toLowerCase()))S.shows.push({id:'w'+i+Date.now(),t,g,sg:'',p,r:'',ep:'',n:'',a:'',st:'towatch',c:0,ts:Date.now()+i})});S.mig.push('tw1');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.mig.includes('fav1')){const H={'Peaky Blinders':4,'Friends':4,'Supernatural':2};['Peaky Blinders','Friends','Supernatural','Snowfall','Arcane','Money Heist','Berlin','You','The Office','Suits','Only Murders in the Building','Modern Family','Vincenzo','Mouse','Succession','Game of Thrones','Stranger Things','The Punisher','Daredevil','Ted Lasso','Brooklyn Nine-Nine','Gilmore Girls'].forEach(t=>{const s=S.shows.find(x=>x.t.trim().toLowerCase()===t.toLowerCase());if(s&&!s.fv)s.fv=H[t]||1});S.mig.push('fav1');S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(!S.mig.includes('fixst1')){const M2={'house of the dragon':'hold','outer banks':'hold','the walking dead':'dropped','elite':'dropped'};S.shows.forEach(s=>{if(s.a==='hold'||s.a==='dropped')s.a='';const k=M2[(s.t||'').trim().toLowerCase()];if(k&&s.st==='watched'){s.st=k;s.m=Date.now()}});S.mig.push('fixst1');S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('chls-dirty','1')}catch(e){}}
-if(!S.mig.includes('ep1')){let ch=false;S.shows.forEach(s=>{if(s.st==='watched'&&(s.ep===''||s.ep==null)){const n=EPCM[epk(s.t)];if(n!=null){s.ep=n;ch=true}}});S.mig.push('ep1');if(ch)S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));if(ch)localStorage.setItem('chls-dirty','1')}catch(e){}}
+if(!S.mig.includes('fixst1')){const M2={'house of the dragon':'hold','outer banks':'hold','the walking dead':'dropped','elite':'dropped'};S.shows.forEach(s=>{if(s.a==='hold'||s.a==='dropped')s.a='';const k=M2[(s.t||'').trim().toLowerCase()];if(k&&s.st==='watched'){s.st=k;s.m=Date.now()}});S.mig.push('fixst1');S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(CHILLS_K('dirty'),'1')}catch(e){}}
+if(!S.mig.includes('ep1')){let ch=false;S.shows.forEach(s=>{if(s.st==='watched'&&(s.ep===''||s.ep==null)){const n=EPCM[epk(s.t)];if(n!=null){s.ep=n;ch=true}}});S.mig.push('ep1');if(ch)S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));if(ch)localStorage.setItem(CHILLS_K('dirty'),'1')}catch(e){}}
 function dedupe(){
  const rich=x=>['r','ep','n','a','p','sg','fv'].filter(k=>x[k]!==''&&x[k]!=null&&x[k]!==0).length;
  const g=new Map();S.shows.forEach(x=>{const k=(x.t||'').trim().toLowerCase();if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
@@ -746,7 +755,7 @@ S.shows.forEach(s=>{if(typeof s.fv!=='number')s.fv=0;if(typeof s.m!=='number')s.
  if(s.r==null)s.r='';if(s.c==null)s.c=0;if(typeof s.ts!=='number')s.ts=Date.now();
  ['t','g','sg','p','n','a','ep','st'].forEach(k=>{if(s[k]==null)s[k]=''});});
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-if(dedupe()){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('chls-dirty','1')}catch(e){}}
+if(dedupe()){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(CHILLS_K('dirty'),'1')}catch(e){}}
 const save=()=>{S.u=Date.now();
  const put=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
  if(!put()){try{const l=snapRead();if(l.length>1)snapWrite(l.slice(0,Math.max(1,l.length>>1)))}catch(e){}
@@ -808,7 +817,7 @@ function drawInto(m,page){
 }
 /* the tab strip, and which page the app remembers opening on */
 function navDraw(light){
- try{localStorage.setItem('chls-v',V)}catch(e){}
+ try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}
  const tabs=[['tonight','Tonight'],['fav','♥ Favorites'],...ST];
  const nv0=$('#nav');
  /* a swipe only changes which tab is current. Rebuilding the strip throws away
@@ -1214,7 +1223,7 @@ function inkFrames(ox,oy,R){
  return frames;
 }
 $('#th').onclick=e=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,next=d?'light':'dark';
- const commit=()=>{r.dataset.theme=next;try{localStorage.setItem('chls-theme',next)}catch(x){};ed();render()};
+ const commit=()=>{r.dataset.theme=next;try{localStorage.setItem(CHILLS_K('theme'),next)}catch(x){};ed();render()};
  const b=e.currentTarget.getBoundingClientRect();
  if(!document.startViewTransition||b.width===0||matchMedia('(prefers-reduced-motion:reduce)').matches){commit();return}
  const ox=b.left+b.width/2,oy=b.top+b.height/2,R=Math.hypot(Math.max(ox,innerWidth-ox),Math.max(oy,innerHeight-oy))+24;
@@ -1353,7 +1362,7 @@ function hClose(tag){
    it never adds a history entry. */
 function goHome(){
  V='watched';
- try{localStorage.setItem('chls-v',V)}catch(e){}
+ try{localStorage.setItem(CHILLS_K('v'),V)}catch(e){}
  try{render()}catch(e){}
  try{window.scrollTo(0,0)}catch(e){}
  try{pagePush()}catch(e){}
@@ -1367,7 +1376,7 @@ addEventListener('popstate',()=>{
  try{pSettle(1)}catch(e){}
  const L=layers();
  if(L.length){try{hClose(L[0])}catch(e){}return}
- if(V!=='watched'){try{goHome()}catch(e){V='watched';try{localStorage.setItem('chls-v',V)}catch(x){};try{render()}catch(x){}}}
+ if(V!=='watched'){try{goHome()}catch(e){V='watched';try{localStorage.setItem(CHILLS_K('v'),V)}catch(x){};try{render()}catch(x){}}}
 });
 addEventListener('pageshow',e=>{if(e&&e.persisted)arm(2)});
 /* If anything ever eats one of the cushion entries - a dropped entry, a doubled
