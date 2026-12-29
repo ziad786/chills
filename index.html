@@ -277,7 +277,7 @@ h2{font-size:18px;margin:32px 0 16px}
    and the settle on a whole page. Nothing in JS reads a touch to decide a
    swipe, so a vertical drag inside a page is only ever a vertical drag. Each
    page is its own vertical scroller, so a page keeps the place you left it. */
-#pager{position:relative;flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#pager{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.pg{position:absolute;inset:0;width:100%;height:100%;will-change:transform;backface-visibility:hidden}
 #pager::-webkit-scrollbar{display:none;width:0;height:0}
 .pg{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:32px}
 .pg::-webkit-scrollbar{display:none;width:0;height:0}
@@ -342,11 +342,12 @@ h2{font-size:18px;margin:32px 0 16px}
 @media (max-width:600px){.fg,.fg.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fc .ft b{font-size:14px}}
 /* the underline under the top bar: one element, moved and widened from the
    strip's own scroll position, so it is never a bar that lags the finger */
-/* while the strip is under a finger nothing decorative is painted: no card
-   shadows, no hover transitions, no glow animation running on the tiles */
-#pager.moving .card{transition:none;box-shadow:none}
-#pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
-#pager.moving .fc.top{animation:none}
+/* Under a finger the only thing that must stop is the glow pulse on the
+   favourite tiles: it repaints every frame it runs. The rule that used to strip
+   every card's shadow restyled all 104 cards at the moment the finger landed,
+   which measured 12-30ms on a throttled CPU; the pages ride their own layer now,
+   so nothing else has to change to keep the strip cheap. */
+#pager.moving .fc.top{animation-play-state:paused}
 .navind{position:absolute;left:0;bottom:8px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
 :root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
@@ -1788,14 +1789,13 @@ function placeEd(){
 }
 const pDirty=PAGES.map(()=>false);
 const pageIndex=k=>{const i=PAGES.indexOf(k);return i<0?0:i};
-let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInds=[],barSets=[],NC=null,barGen=0,barLastT='',pMoving=0,pFirst=1;
+let pW=0,pP=-1,pRAF=0,pSettleT=0,pScrollAt=0,pFillT=0,barGeom=null,barInds=[],barSets=[],NC=null,barGen=0,barLastT='',pMoving=0,pFirst=1,pPos=0,pDrag=null,pAnim=0;
 
 const pageWidth=()=>pW||(pW=pagerEl.clientWidth||window.innerWidth||390);
 /* a strip that moved in the last fifth of a second is still moving */
 const pagerBusy=()=>Date.now()-pScrollAt<220;
 function currentPage(){
- const W=pageWidth();
- return PAGES[Math.max(0,Math.min(PAGES.length-1,Math.round(pagerEl.scrollLeft/W)))];
+ return PAGES[Math.max(0,Math.min(PAGES.length-1,Math.round(pPos)))];
 }
 
 /* --- the top bar, from one decimal: 1.4 is 40% of the way from tab 1 to tab 2 --- */
@@ -1852,8 +1852,8 @@ function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){}}
 function syncStrip(){
  try{
   if(!pagerEl||pagerBusy())return;
-  const want=pageIndex(V)*pageWidth();
-  if(Math.abs(pagerEl.scrollLeft-want)>1)pagerEl.scrollLeft=want;
+  const want=pageIndex(V);
+  if(Math.abs(pPos-want)>0.002){pPos=want;paintPos()}
  }catch(e){}
 }
 function paintBar(p){
@@ -1892,10 +1892,7 @@ function paintBar(p){
 }
 function paintPager(){
  pRAF=0;
- /* read the strip first, then write: a write before the read would force the
-    browser to flush layout in the middle of a frame */
- const sl=pagerEl.scrollLeft,W=pageWidth();
- paintBar(W?sl/W:0);
+ paintPos();
 }
 /* one list, drawn only if it is out of date, and put back where it was */
 function drawPage(i){
@@ -1952,26 +1949,116 @@ function onPagerSettle(){
  clearTimeout(pFillT);
  pFillT=setTimeout(fillPages,160);
 }
-function onPagerScroll(){
+/* The strip is eight pages, each on its own layer, moved by one number.
+   It used to be a native scroller with mandatory snapping, so the browser owned
+   the movement: it pulled the page back toward the nearest tab while the finger
+   was still down, and after release it ran its own long animation. Now the
+   finger writes the position, the settle is a 200ms ease-out we own, and the
+   pages and the underline are painted from that one number. */
+function paintPos(){
+ const W=pageWidth();
+ for(let i=0;i<pageEls.length;i++){
+  const el=pageEls[i];
+  if(el)el.style.transform='translate3d('+((i-pPos)*W).toFixed(2)+'px,0,0)';
+ }
+ paintBar(pPos);
+}
+function stopAnim(){if(pAnim){cancelAnimationFrame(pAnim);pAnim=0}}
+/* the finger's speed over the last tenth of a second, not over the whole drag:
+   a pause before the flick must not dilute it. px per ms, negative is leftward */
+function flickSpeed(pts){
+ if(pts.length<2)return 0;
+ const b=pts[pts.length-1];
+ let a=pts[0];
+ for(let i=pts.length-1;i>=0;i--){if(b[1]-pts[i][1]<=110)a=pts[i];else break}
+ const dt=b[1]-a[1];
+ if(dt<1)return 0;
+ return (b[0]-a[0])/dt;
+}
+function settleTo(target){
+ stopAnim();
+ target=Math.max(0,Math.min(PAGES.length-1,target));
+ const from=pPos;
+ if(reduceMotion.matches||Math.abs(target-from)<0.002){pPos=target;paintPos();onPagerSettle();return}
+ const t0=performance.now(),dur=200;
+ const step=now=>{
+  const k=Math.min(1,(now-t0)/dur);
+  const e=1-Math.pow(1-k,3);           /* ease-out, and it never passes the target */
+  pPos=from+(target-from)*e;
+  paintPos();
+  if(k<1){pAnim=requestAnimationFrame(step)}
+  else{pAnim=0;pPos=target;paintPos();onPagerSettle()}
+ };
+ pAnim=requestAnimationFrame(step);
+}
+function onPagerDown(e){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(pDrag)return;
+ stopAnim();
+ pDrag={id:e.pointerId,x0:e.clientX,y0:e.clientY,base:pPos,axis:'',pts:[[e.clientX,performance.now()]],cap:0};
  pScrollAt=Date.now();
- if(!pMoving){pMoving=1;try{pagerEl.classList.add('moving')}catch(e){}}
- if(!pRAF)pRAF=requestAnimationFrame(paintPager);
- clearTimeout(pSettleT);
- pSettleT=setTimeout(onPagerSettle,150);
+}
+function onPagerMove(e){
+ const d=pDrag;
+ if(!d||e.pointerId!==d.id)return;
+ const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+ if(!d.axis){
+  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
+  /* the first clear direction wins: sideways is ours, up and down is the page's */
+  d.axis=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
+  if(d.axis==='y')return;
+  try{pagerEl.setPointerCapture(d.id);d.cap=1}catch(err){}
+  /* the class lands only once the gesture is a sideways one, so a tap or a
+     vertical scroll never pays for it */
+  if(!pMoving){pMoving=1;try{pagerEl.classList.add('moving')}catch(err){}}
+ }
+ if(d.axis!=='x')return;
+ const W=pageWidth();
+ let p=d.base-dx/W;
+ if(p<0)p*=0.35;                                  /* a little give at the two ends */
+ else if(p>PAGES.length-1)p=(PAGES.length-1)+(p-(PAGES.length-1))*0.35;
+ pPos=p;
+ paintPos();
+ pScrollAt=Date.now();
+ d.pts.push([e.clientX,e.timeStamp]);
+ if(d.pts.length>8)d.pts.shift();
+}
+function onPagerUp(e){
+ const d=pDrag;
+ if(!d||e.pointerId!==d.id)return;
+ pDrag=null;
+ if(d.cap)try{pagerEl.releasePointerCapture(d.id)}catch(err){}
+ if(d.axis!=='x'){onPagerSettle();return}
+ let target=Math.round(pPos);
+ const dx=e.clientX-d.x0;
+ const v=flickSpeed(d.pts);
+ /* a short, quick flick is enough to change the tab: the speed picks the way */
+ if(Math.abs(v)>0.5&&Math.abs(dx)>12){
+  const dir=v<0?1:-1;
+  const near=Math.abs(pPos-Math.round(pPos))<=0.15;
+  target=near?Math.round(pPos)+dir:(dir>0?Math.ceil(pPos):Math.floor(pPos));
+ }
+ settleTo(target);
+}
+function onPagerCancel(e){
+ const d=pDrag;
+ if(!d||e.pointerId!==d.id)return;
+ pDrag=null;
+ if(d.cap)try{pagerEl.releasePointerCapture(d.id)}catch(err){}
+ if(d.axis==='x')settleTo(Math.round(pPos));else onPagerSettle();
 }
 /* a tab tap is the same move the finger makes, so the bar travels with it */
 function goTo(i,smooth){
  i=Math.max(0,Math.min(PAGES.length-1,i));
  drawPage(i);
- const left=i*pageWidth();
- if(Math.abs(pagerEl.scrollLeft-left)<1)return;
- try{pagerEl.scrollTo({left:left,behavior:smooth&&!reduceMotion.matches?'smooth':'auto'})}
- catch(e){pagerEl.scrollLeft=left}
+ if(Math.abs(pPos-i)<0.002)return;
+ if(smooth&&!reduceMotion.matches)settleTo(i);
+ else{pPos=i;paintPos();onPagerSettle()}
 }
 function openPager(){
  pW=0;
  const i=pageIndex(V);
- pagerEl.scrollLeft=i*pageWidth();
+ pPos=i;
  /* a cold open starts at the top of the list it opens on: the strip is a
     scroller of its own now, and a position left over from another visit would
     tuck the first row under the tab bar */
@@ -1981,8 +2068,10 @@ function openPager(){
  navFollow(i);
  try{placeEd()}catch(e){}
 }
-pagerEl.addEventListener('scroll',onPagerScroll,{passive:true});
-if('onscrollend' in window)pagerEl.addEventListener('scrollend',()=>{clearTimeout(pSettleT);onPagerSettle()},{passive:true});
+pagerEl.addEventListener('pointerdown',onPagerDown,{passive:true});
+pagerEl.addEventListener('pointermove',onPagerMove,{passive:true});
+pagerEl.addEventListener('pointerup',onPagerUp,{passive:true});
+pagerEl.addEventListener('pointercancel',onPagerCancel,{passive:true});
 addEventListener('resize',()=>{pW=0;measureBar();openPager()});
 /* the web font is a late arrival and it changes every label's width */
 try{
