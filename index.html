@@ -6,8 +6,7 @@
 <meta name="description" content="Chills: a personal TV watchlist. Shows are sorted into Watched, Watching, To Watch, On Hold, Dropped and a Someday Shelf, with a favourites page, comfort-show slot, platform batching, one-line notes, episode counts, personal ratings and posters. Dark gold editorial look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html:has(#splash){background:#000000}</style>
-<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <script>
 /* Chills keeps every key, database and cache name it owns in this one block.
    The app shares github.io with the Watchlist, so nothing here may ever be a
@@ -17,7 +16,11 @@ var CHILLS_CACHE='chills-';
 var CHILLS_KEYS={list:'v1',snaps:'snaps',ver:'v',v:'v',theme:'theme',boot:'boot',design:'design',undo:'undo',dirty:'dirty',pic:'pic:',db:'pics'};
 function CHILLS_K(n){return CHILLS_NS+CHILLS_KEYS[n]}
 </script>
-<script>try{var t=localStorage.getItem(CHILLS_K('theme'));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem(CHILLS_K('theme'));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;
+/* the Original design preset is put on before the first paint, so a restored
+   gold look never flashes the new colours on the way in */
+var dz=null;try{dz=JSON.parse(localStorage.getItem(CHILLS_K('design'))||'{}')}catch(e){}
+if(dz&&dz.orig)document.documentElement.classList.add('classic')}catch(e){}</script>
 <script>
 /* A start that never finishes is remembered. The next open counts it, and a few
    of those in a row means the copy on this phone is bad: the app offers to
@@ -118,9 +121,17 @@ function CHILLS_K(n){return CHILLS_NS+CHILLS_KEYS[n]}
 <link rel="apple-touch-icon" href="icons/apple-touch-red.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Jost:wght@300;400;500&amp;family=Cinzel:wght@500;700&amp;family=Playfair+Display:wght@500;700&amp;family=Josefin+Sans:wght@300;400&amp;family=Inter:wght@300;400;500&amp;display=swap">
 <style>
-:root{--bg:#f6f1e7;--fg:#1d1b19;--mut:#7a7165;--card:#fffdf8;--line:#e0d6c3;--gold:#9a7424;--tbg:#f6f1e7;--tfg:#1d1b19;--tmut:#7a7165;--tcard:#fffdf8;--tline:#e0d6c3;--tgold:#9a7424;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e0c;--fg:#ece5d6;--mut:#988f80;--card:#181613;--line:#2c2820;--gold:#d4af5f;--tbg:#0f0e0c;--tfg:#ece5d6;--tmut:#988f80;--tcard:#181613;--tline:#2c2820;--tgold:#d4af5f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f0e0c;--fg:#ece5d6;--mut:#988f80;--card:#181613;--line:#2c2820;--gold:#d4af5f;--tbg:#0f0e0c;--tfg:#ece5d6;--tmut:#988f80;--tcard:#181613;--tline:#2c2820;--tgold:#d4af5f;color-scheme:dark}
+:root{--bg:#f6f1e7;--fg:#1d1b19;--mut:#7a7165;--card:#fffdf8;--line:#e0d6c3;--gold:#9a7424;--title:#e50914;--ind:#e50914;--add:#e50914;--tbg:#f6f1e7;--tfg:#1d1b19;--tmut:#7a7165;--tcard:#fffdf8;--tline:#e0d6c3;--tgold:#9a7424;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--fg:#ece5d6;--mut:#988f80;--card:#181613;--line:#2c2820;--gold:#d4af5f;--title:#e50914;--ind:#e50914;--add:#e50914;--tbg:#000000;--tfg:#ece5d6;--tmut:#988f80;--tcard:#181613;--tline:#2c2820;--tgold:#d4af5f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000000;--fg:#ece5d6;--mut:#988f80;--card:#181613;--line:#2c2820;--gold:#d4af5f;--title:#e50914;--ind:#e50914;--add:#e50914;--tbg:#000000;--tfg:#ece5d6;--tmut:#988f80;--tcard:#181613;--tline:#2c2820;--tgold:#d4af5f;color-scheme:dark}
+/* The "Original design" preset. Restoring it puts .classic on <html> and every
+   colour below goes back to the value this app shipped before the December
+   design pass - the gold accents, the cream and near-black backgrounds - in
+   whichever theme is on at the time. The layout, the fonts and the saved list
+   are not touched by it. */
+html.classic{--bg:#f6f1e7;--card:#fffdf8;--fg:#1d1b19;--gold:#9a7424;--title:#9a7424;--ind:#9a7424;--add:#9a7424;--addfg:var(--bg);--tbg:#f6f1e7;--tcard:#fffdf8;--tfg:#1d1b19;--tgold:#9a7424}
+@media (prefers-color-scheme:dark){html.classic:not([data-theme="light"]){--bg:#0f0e0c;--card:#181613;--fg:#ece5d6;--gold:#d4af5f;--title:#d4af5f;--ind:#d4af5f;--add:#d4af5f;--addfg:var(--bg);--tbg:#0f0e0c;--tcard:#181613;--tfg:#ece5d6;--tgold:#d4af5f}}
+html.classic[data-theme="dark"]{--bg:#0f0e0c;--card:#181613;--fg:#ece5d6;--gold:#d4af5f;--title:#d4af5f;--ind:#d4af5f;--add:#d4af5f;--addfg:var(--bg);--tbg:#0f0e0c;--tcard:#181613;--tfg:#ece5d6;--tgold:#d4af5f}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html{height:100%}
 @supports(height:100dvh){html{height:100dvh}}
@@ -131,11 +142,18 @@ body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 Jost,system
 .w{max-width:1100px;margin:0 auto;padding:28px 18px 0;height:100%;display:flex;flex-direction:column;min-height:0}
 header{flex:none;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
 .hdtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
-#th{flex:none;background:transparent;border:0;color:var(--gold);font-size:23px;line-height:1;min-width:46px;min-height:46px;padding:0;border-radius:10px;display:grid;place-items:center;margin:-4px -4px 0 0}
+.hdb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:-4px -4px 0 0}
+#th{flex:none;background:transparent;border:0;color:var(--gold);font-size:26px;line-height:1;min-width:50px;min-height:50px;padding:0;border-radius:10px;display:grid;place-items:center}
+#mn{min-width:48px;min-height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--gold);font-size:21px;line-height:1;display:grid;place-items:center;letter-spacing:0}
+#mn:hover{border-color:var(--gold)}
+#mn[aria-expanded="true"]{border-color:var(--gold);color:var(--fg)}
+#menu{position:fixed;z-index:45;min-width:190px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+#menu button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:11px 12px;min-height:44px;font-size:14px;color:var(--fg);letter-spacing:.01em}
+#menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--gold) 18%,transparent);border:0;outline:none}
 #th:hover{border:0;color:var(--fg)}
 #th:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 h1{font:600 clamp(34px,6vw,54px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
-h1 em{color:var(--gold);font-style:italic}
+h1 em{color:var(--title);font-style:italic}
 .sub{color:var(--mut);font-size:13px;margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 input,select,textarea,button{font:inherit;color:inherit}
@@ -154,6 +172,10 @@ button:hover{border-color:var(--gold)}
 .pbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .finput{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .pri{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:500}
+/* the Add show button carries its own colour, so the rest of the gold buttons
+   (Save, Apply, Done) stay exactly as they were */
+#add{background:var(--add);border-color:var(--add);color:var(--addfg,#fff)}
+#add:hover{border-color:var(--add);filter:brightness(1.08)}
 nav{position:relative;flex:none;display:flex;gap:4px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
 nav button{border:0;border-radius:0;white-space:nowrap;color:var(--mut);padding:6px 12px 8px}
 nav button.on{color:var(--fg)}
@@ -293,7 +315,7 @@ h2{font-size:18px;margin:16px 0 8px}
 #pager.moving .card{transition:none;box-shadow:none}
 #pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
 #pager.moving .fc.top{animation:none}
-#navind{position:absolute;left:0;bottom:4px;width:1px;height:2px;border-radius:1px;background:var(--gold);transform-origin:0 50%;pointer-events:none;will-change:transform}
+#navind{position:absolute;left:0;bottom:4px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
 :root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
 h1,h2,.card h3,.rt,.stats b,.lead{font-family:var(--fh)!important}
@@ -367,6 +389,13 @@ h1,h2,.card h3,.rt,.stats b,.lead{font-family:var(--fh)!important}
 #ed .sw:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ed #dres{letter-spacing:.1em;text-transform:uppercase;font-size:11px;padding:7px 12px;color:var(--mut)}
 #ed #dres:hover{color:var(--fg)}
+#ed .pset{flex:1 0 100%;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#ed .pset>span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+#ed #dorig{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px;min-height:46px;border-radius:9px}
+#ed #dorig b{font-weight:500;font-size:13px;letter-spacing:.02em;color:var(--fg)}
+#ed #dorig i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#ed #dorig.on{border-color:var(--gold)}
+#ed #dorig.on i{color:var(--gold)}
 .cp{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
 .cps{width:100%;max-width:520px;max-height:86dvh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 44px rgba(0,0,0,.4);animation:cpUp .22s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cpUp{from{transform:translateY(22px);opacity:.5}to{transform:none;opacity:1}}
@@ -475,8 +504,9 @@ requestAnimationFrame(function(){var s=document.getElementById("splash");if(!s)r
 </script>
 <div class="w">
 <header>
- <div class="hdtop"><div><h1><em>Chills</em></h1><div class="sub" id="sub"></div></div><button id="th" title="Light / dark" aria-label="Light or dark theme">◐</button></div>
- <div class="tools"><input id="q" type="search" placeholder="Search title, note, actor…"><button class="pri" id="add">+ Add show</button><button id="eb">Edit</button><button id="ex">Export</button><button id="im">Import</button><button id="bk" title="Backups">Backups</button></div>
+ <div class="hdtop"><div><h1><em>Chills</em></h1><div class="sub" id="sub"></div></div><div class="hdb"><button id="th" title="Light / dark" aria-label="Light or dark theme">◐</button><button id="mn" title="More" aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋮</button></div></div>
+ <div class="tools"><input id="q" type="search" placeholder="Search title, note, actor…"><button class="pri" id="add">+ Add show</button></div>
+ <div id="menu" role="menu" aria-label="More options" hidden><button role="menuitem" id="eb">Edit</button><button role="menuitem" id="ex">Export</button><button role="menuitem" id="im">Import</button><button role="menuitem" id="bk" title="Backups">Backups</button></div>
 </header>
 <nav id="nav"></nav>
 <div id="ed" hidden></div>
@@ -754,7 +784,7 @@ const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(
 const saveD=()=>{try{localStorage.setItem(CHILLS_K('design'),JSON.stringify(D))}catch(e){}save()};
 /* design draft: D is what you see, BASE is what is saved. Nothing is written until Apply. */
 const cloneD=o=>JSON.parse(JSON.stringify(o));
-const canon=o=>JSON.stringify({fh:o.fh,fb:o.fb,rad:o.rad,gap:o.gap,tint:o.tint,glow:o.glow,c:o.c||{},gc:o.gc||{}});
+const canon=o=>JSON.stringify({orig:o.orig?1:0,fh:o.fh,fb:o.fb,rad:o.rad,gap:o.gap,tint:o.tint,glow:o.glow,c:o.c||{},gc:o.gc||{}});
 let BASE=cloneD(D),UNDO=[];
 try{const u=JSON.parse(localStorage.getItem(CHILLS_K('undo'))||'[]');if(Array.isArray(u))UNDO=u.filter(x=>x&&typeof x==='object'&&'fh' in x).slice(-8)}catch(e){}
 const dirty=()=>canon(D)!==canon(BASE);
@@ -768,19 +798,28 @@ function bar(){const b=$('#db');if(!b)return;const d=dirty();
 function commitD(){if(!dirty())return;pushU(cloneD(BASE));BASE=cloneD(D);saveD();applyD();ed();render()}
 function discardD(){D=cloneD(BASE);applyD();ed();render()}
 function undoD(){if(!UNDO.length)return;D=cloneD(UNDO.pop());saveU();BASE=cloneD(D);saveD();applyD();ed();render()}
+/* the one-tap restore of the look from before this design pass: colours,
+   fonts and effects go back to the gold original; the shows, ratings and
+   pictures are not read or written by any of this */
+function restoreOrig(){pushU(cloneD(BASE));D={...DD,c:{},gc:{},orig:1};BASE=cloneD(D);
+ try{localStorage.setItem(CHILLS_K('design'),JSON.stringify(D))}catch(x){}
+ /* the design key is the only thing written here: the list, the ratings and
+    the pictures are left exactly as they are */
+ applyD();ed();render();bar()}
 function resetD(){pushU(cloneD(BASE));D={...DD,c:{},gc:{}};BASE=cloneD(D);try{localStorage.removeItem(CHILLS_K('design'))}catch(x){}applyD();save();ed();render()}
 function applyD(){const r=document.documentElement.style;
+ document.documentElement.classList.toggle('classic',!!D.orig);
  r.setProperty('--fh',FONTS[D.fh][1]);r.setProperty('--fb',FONTS[D.fb][1]);
  r.setProperty('--rad',{sharp:'0px',normal:'6px',soft:'16px'}[D.rad]);
  r.setProperty('--gap',{compact:'7px',normal:'12px',roomy:'20px'}[D.gap]);
  r.setProperty('--tint',D.tint);r.setProperty('--glow',D.glow);
- ['bg','card','fg','gold'].forEach(k=>D.c[k]?r.setProperty('--'+k,D.c[k]):r.removeProperty('--'+k));
+ ['bg','card','fg','gold','title','ind','add'].forEach(k=>D.c[k]?r.setProperty('--'+k,D.c[k]):r.removeProperty('--'+k));
  Object.assign(COL,GC0,D.gc)}
 function ed(){const e=$('#ed');e.hidden=!EDIT;bar();if(!EDIT)return;
  const fo=k=>FONTS.map((f,i)=>`<option value="${i}" ${D[k]===i?'selected':''}>${f[0]}</option>`).join('');
  const so=(k,a)=>a.map(([v,n])=>`<option value="${v}" ${D[k]===v?'selected':''}>${n}</option>`).join('');
  const sw=(k,n,v)=>`<div class="f"><span>${n}</span><button class="sw" data-c="${k}" data-n="${n}" aria-haspopup="dialog" style="--sw:${v}" aria-label="${n} colour"></button></div>`;
- e.innerHTML=`<label>Heading font<select data-d="fh">${fo('fh')}</select></label><label>Body font<select data-d="fb">${fo('fb')}</select></label>${sw('bg','Background',D.c.bg||cv('--bg'))}${sw('card','Cards',D.c.card||cv('--card'))}${sw('fg','Text',D.c.fg||cv('--fg'))}${sw('gold','Accent',D.c.gold||cv('--gold'))}<label>Corners<select data-d="rad">${so('rad',[['sharp','Sharp'],['normal','Normal'],['soft','Soft']])}</select></label><label>Spacing<select data-d="gap">${so('gap',[['compact','Compact'],['normal','Normal'],['roomy','Roomy']])}</select></label><label>Tint <input type="range" min="0" max="60" data-r="tint" value="${D.tint}"><output>${D.tint}%</output></label><label>Glow <input type="range" min="0" max="100" data-r="glow" value="${D.glow}"><output>${D.glow}%</output></label><button id="dres">Reset to original</button><div class="gcs">${GE.map(g=>`<div class="f"><span>${g}</span><button class="sw" data-gc="${g}" data-n="${g}" aria-haspopup="dialog" style="--sw:${COL[g]}" aria-label="${g} colour"></button></div>`).join('')}</div>`;
+ e.innerHTML=`<div class="pset"><span>Preset</span><button id="dorig" class="${D.orig?'on':''}" aria-pressed="${D.orig?'true':'false'}"><b>Original design</b><i>${D.orig?'In use \u00b7 tap to restore again':'The gold look \u00b7 tap to restore'}</i></button></div><label>Heading font<select data-d="fh">${fo('fh')}</select></label><label>Body font<select data-d="fb">${fo('fb')}</select></label>${sw('bg','Background',D.c.bg||cv('--bg'))}${sw('card','Cards',D.c.card||cv('--card'))}${sw('fg','Text',D.c.fg||cv('--fg'))}${sw('gold','Accent',D.c.gold||cv('--gold'))}${sw('title','Title',D.c.title||cv('--title'))}${sw('ind','Tab underline',D.c.ind||cv('--ind'))}${sw('add','Add show',D.c.add||cv('--add'))}<label>Corners<select data-d="rad">${so('rad',[['sharp','Sharp'],['normal','Normal'],['soft','Soft']])}</select></label><label>Spacing<select data-d="gap">${so('gap',[['compact','Compact'],['normal','Normal'],['roomy','Roomy']])}</select></label><label>Tint <input type="range" min="0" max="60" data-r="tint" value="${D.tint}"><output>${D.tint}%</output></label><label>Glow <input type="range" min="0" max="100" data-r="glow" value="${D.glow}"><output>${D.glow}%</output></label><button id="dres">Reset to defaults</button><div class="gcs">${GE.map(g=>`<div class="f"><span>${g}</span><button class="sw" data-gc="${g}" data-n="${g}" aria-haspopup="dialog" style="--sw:${COL[g]}" aria-label="${g} colour"></button></div>`).join('')}</div>`;
  syncChips()}
 try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){}
 let BKREST=0;
@@ -1300,6 +1339,24 @@ $('#th').onclick=e=>{const r=document.documentElement,d=r.dataset.theme?r.datase
  let vt;try{vt=document.startViewTransition(commit)}catch(x){commit();return}
  vt.finished.catch(()=>{});
  vt.ready.then(()=>{document.documentElement.animate(inkFrames(ox,oy,R),{duration:INK_MS,easing:'linear',pseudoElement:'::view-transition-new(root)',fill:'forwards'})}).catch(()=>{});};
+/* the three-dot menu. Edit, Export, Import and Backups are the same buttons
+   with the same handlers they always had, moved one tap behind this menu. */
+const menuEl=$('#menu'),mnBtn=$('#mn');
+const menuOpen=()=>!!menuEl&&!menuEl.hidden;
+function openMenu(){
+ if(!menuEl)return;
+ const r=mnBtn.getBoundingClientRect();
+ menuEl.hidden=false;
+ menuEl.style.top=Math.round(r.bottom+8)+'px';
+ menuEl.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';
+ mnBtn.setAttribute('aria-expanded','true');
+}
+function closeMenu(){if(!menuEl||menuEl.hidden)return;menuEl.hidden=true;mnBtn.setAttribute('aria-expanded','false')}
+if(mnBtn)mnBtn.onclick=e=>{e.preventDefault();e.stopPropagation();menuOpen()?closeMenu():openMenu()};
+if(menuEl)menuEl.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
+addEventListener('click',e=>{if(menuOpen()&&!(e.target.closest&&e.target.closest('#menu,#mn')))closeMenu()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen()){e.preventDefault();closeMenu();try{mnBtn.focus()}catch(x){}}});
+addEventListener('resize',closeMenu);
 function setEdit(on){EDIT=!!on;$('#eb').classList.toggle('pri',EDIT);$('#eb').textContent=EDIT?'Done':'Edit';ed()}
 $('#eb').onclick=()=>setEdit(!EDIT);
 $('#ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -1310,7 +1367,8 @@ $('#ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;
 $('#ed').addEventListener('click',e=>{
  const b=e.target.closest('[data-c],[data-gc]');
  if(b){openCP(b.dataset.c?'c':'gc',b.dataset.c||b.dataset.gc,b);return}
- if(e.target.id==='dres')resetD();
+ if(e.target.id==='dres'){resetD();return}
+ if(e.target.id==='dorig'){restoreOrig();return}
 });
 
 
@@ -1318,7 +1376,7 @@ $('#ed').addEventListener('click',e=>{
 const PAL_N=['#ffffff','#fffdf8','#f6f1e7','#efe8da','#e5dcc9','#d6c9ad','#bfae8e','#9d8f76','#7a7165','#5c554a','#403b33','#2c2820','#181613','#0f0e0c','#000000','#1b2430','#16211a','#201722'];
 const PAL_V=['#c0392b','#e0526b','#d9534f','#e67e22','#e0b43a','#d4af5f','#9a7424','#7ab648','#3fa796','#27ae60','#16a085','#59b8d9','#3b82c4','#5b8def','#8e6bbf','#a35fb0','#d264b0','#a67c52'];
 const SHADES=[92,80,66,52,40,28,16];
-const CPNAME={bg:'Background',card:'Cards',fg:'Text',gold:'Accent'};
+const CPNAME={bg:'Background',card:'Cards',fg:'Text',gold:'Accent',title:'Title',ind:'Tab underline',add:'Add show button'};
 const hex2rgb=h=>{h=String(h||'').trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(h))return[128,128,128];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
@@ -1346,7 +1404,7 @@ function cpPaint(){const big=$('#cpbig');if(!big||!CP)return;const v=cpVal();
 function cpApply(v,live){if(!CP)return;if(CP.k==='c')D.c[CP.key]=v;else D.gc[CP.key]=v;applyD();if(CP.k==='gc'&&!live)render();syncChips();cpPaint();bar()}
 function openCP(k,key,chip){CP={k,key,el:chip||null};const hsl=rgb2hsl.apply(null,hex2rgb(cpVal()));
  CP.h=hsl[0];CP.s=hsl[1];CP.l=hsl[2];CP.cs=rampS(cpVal());
- const pal=(k==='gc'||key==='gold')?PAL_V:PAL_N;
+ const pal=(k==='gc'||key==='gold'||key==='title'||key==='ind'||key==='add')?PAL_V:PAL_N;
  $('#cp').innerHTML=`<div class="cps" role="dialog" aria-modal="true" aria-labelledby="cpt">
   <div class="cph"><h3 id="cpt">${esc(CPNAME[key]||key)}</h3><button id="cpdone" class="pri">Done</button></div>
   <div class="cpv"><span class="cpbig" id="cpbig"></span><span class="cpmeta"><b id="cphex"></b><i id="cpnote"></i><em id="cpcon"></em></span><button id="cporig">Original</button></div>
@@ -1398,6 +1456,7 @@ function armOne(){
 }
 function arm(n){for(let i=0;i<n;i++){if(!armOne())break}}
 function layers(){const a=[];
+ if(menuOpen())a.push('mn');
  if(!$('#pv').hidden)a.push('pv');
  if(!$('#cp').hidden)a.push('cp');
  if(!$('#fv').hidden)a.push('fv');
@@ -1406,7 +1465,8 @@ function layers(){const a=[];
  if(EDIT)a.push('edit');
  return a}
 function hClose(tag){
- if(tag==='cp')cpClose0();
+ if(tag==='mn')closeMenu();
+ else if(tag==='cp')cpClose0();
  else if(tag==='fv'){const e=$('#fv');if(e){e.hidden=true;e.innerHTML=''}}
  else if(tag==='qp'){const p=$('#qp');if(p)p.hidden=true;qBack()}
  else if(tag==='pv'){const e=$('#pv');if(e)e.hidden=true;PVB=''}
@@ -1609,6 +1669,10 @@ function barColours(){
      fav:[224,82,107]};
  barGen++;
  pP=-1;
+ /* a tab's colour is memoised per frame; a new theme or design means the memo
+    is stale, so every label is repainted with the new colours. Without this the
+    active tab keeps the old theme's text colour and vanishes on the switch. */
+ try{for(const b of document.querySelectorAll('#nav button'))b.__w=-1}catch(e){}
 }
 /* Where each tab sits, measured against the box the underline itself lives in,
    with the strip's own horizontal scroll added in, so the two can never drift
