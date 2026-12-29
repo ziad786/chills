@@ -193,13 +193,13 @@ nav b{font-weight:400;font-size:11px;color:var(--gold);margin-left:4px}
 .chip.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 h2{font:600 24px "Cormorant Garamond",Georgia,serif;margin:32px 0 16px;color:var(--gold)}
 h2 small{font:400 12px Jost,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:.08em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap,16px)}
-.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:16px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap,12px)}
+.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--gold)) calc(var(--tint,12)*1%),var(--card)),var(--card) 130px);border:1px solid var(--line);border-left:3px solid var(--g,var(--gold));border-radius:var(--rad,6px);padding:12px 14px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 64px}
 .card:hover{transform:translateY(-2px);border-top-color:var(--gold);box-shadow:0 0 calc(6px + var(--glow,40)*.6px) calc(var(--glow,40)*.05px) color-mix(in srgb,var(--g,var(--gold)) calc(var(--glow,40)*1%),transparent)}
-.card h3{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 32px 8px 0}
-.rt{position:absolute;top:16px;right:16px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+.card h3{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 34px 4px 0}
+.rt{position:absolute;top:10px;right:12px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
 .meta{font-size:12px;color:var(--mut)}
-.note{margin:8px 0 0;font-size:13px;font-style:italic}
+.note{margin:6px 0 0;font-size:13px;font-style:italic}
 .slot{border:1px dashed var(--line);border-radius:6px;padding:16px;color:var(--mut);font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:84px}
 .cf{border-color:var(--gold)}
 .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
@@ -234,12 +234,12 @@ nav b{font-size:10px}
 .chips{gap:8px;margin:16px 0}
 .chip{padding:4px 8px;font-size:12px}
 h2{font-size:18px;margin:32px 0 16px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.card{padding:16px}
-.card h3{font-size:15px;margin-right:32px}
-.rt{font-size:15px;top:16px;right:16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gap,12px)*.65)}
+.card{padding:8px 10px}
+.card h3{font-size:15px;margin-right:22px}
+.rt{font-size:15px;top:7px;right:9px}
 .meta{font-size:11px}
-.note{font-size:12px;margin-top:8px}
+.note{font-size:12px;margin-top:4px}
 .slot{padding:16px;font-size:12px;min-height:56px}
 .row button.st{font-size:11px;padding:3px 8px}
 
@@ -320,7 +320,7 @@ h2{font-size:18px;margin:32px 0 16px}
 #pager.moving .fc{transition:none;box-shadow:0 0 0 1px #e0526b66}
 #pager.moving .fc.top{animation:none}
 #navind{position:absolute;left:0;bottom:8px;width:1px;height:2px;border-radius:1px;background:var(--ind);transform-origin:0 50%;pointer-events:none;will-change:transform}
-:root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:16px;--tint:12;--glow:40}
+:root{--fh:"Cormorant Garamond",Georgia,serif;--fb:Jost,system-ui,sans-serif;--rad:6px;--gap:12px;--tint:12;--glow:40}
 body{font-family:var(--fb)}
 h1,h2,.card h3,.rt,.stats b,.lead{font-family:var(--fh)!important}
 .slot,.md,
@@ -832,7 +832,7 @@ function applyD(){const r=document.documentElement.style;
  document.documentElement.classList.toggle('classic',!!D.orig);
  r.setProperty('--fh',FONTS[D.fh][1]);r.setProperty('--fb',FONTS[D.fb][1]);
  r.setProperty('--rad',{sharp:'0px',normal:'6px',soft:'16px'}[D.rad]);
- r.setProperty('--gap',{compact:'8px',normal:'16px',roomy:'32px'}[D.gap]);
+ r.setProperty('--gap',{compact:'7px',normal:'12px',roomy:'20px'}[D.gap]);
  r.setProperty('--tint',D.tint);r.setProperty('--glow',D.glow);
  ['bg','card','fg','gold','title','ind','add'].forEach(k=>D.c[k]?r.setProperty('--'+k,D.c[k]):r.removeProperty('--'+k));
  Object.assign(COL,GC0,D.gc)}
@@ -925,7 +925,7 @@ function backupsUI(){
 snapSave();
 if(BKREST){setTimeout(()=>banner('Your list was restored from a backup taken '+new Date(BKREST).toLocaleString()+'.',window.__bkUndo),900)}
 const by=st=>S.shows.filter(s=>s.st===st&&(!Q||(s.t+' '+s.n+' '+s.g+' '+s.p+' '+s.a).toLowerCase().includes(Q)));
-const card=s=>`<div class="card" data-id="${s.id}" style="--g:${COL[s.g]||'#999'}">${s.r!==''?`<div class="rt">${s.r}</div>`:''}<h3>${esc(s.t)}${s.fv?' <span style="color:#e0526b;font-size:.7em">♥</span>':''}</h3><div class="meta">${esc(s.g)}${s.sg?' › '+esc(s.sg):''}${s.p?' · '+esc(pls(s).join(' / ')):''}${s.ep?' · '+s.ep+' eps':''}</div>${s.n?`<p class="note">${esc(s.n)}</p>`:''}</div>`;
+const card=s=>`<div class="card" data-id="${s.id}" style="--g:${COL[s.g]||'#999'}">${s.r!==''?`<div class="rt">${s.r}</div>`:''}<h3>${esc(s.t)}${s.fv?'&nbsp;<span style="color:#e0526b;font-size:.7em">♥</span>':''}</h3><div class="meta">${esc(s.g)}${s.sg?' › '+esc(s.sg):''}${s.p?' · '+esc(pls(s).join(' / ')):''}${s.ep?' · '+s.ep+' eps':''}</div>${s.n?`<p class="note">${esc(s.n)}</p>`:''}</div>`;
 function grouped(l){if(!l.length)return'';const g={};l.forEach(s=>(pls(s).length?pls(s):['Anywhere']).forEach(p=>(g[p]=g[p]||[]).push(s)));return Object.keys(g).sort((a,b)=>(PL.indexOf(a)+1||99)-(PL.indexOf(b)+1||99)).map(k=>`<h2>${esc(k)}<small>${g[k].length}</small></h2><div class="grid">${g[k].map(card).join('')}</div>`).join('')}
 function render(){
  if(window.SLEPT)return;
