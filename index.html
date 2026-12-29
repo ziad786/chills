@@ -236,7 +236,20 @@ nav b{font-size:10px}
 h2{font-size:18px;margin:32px 0 16px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gap,12px)*.65)}
 .card{padding:8px 10px}
-.card h3{font-size:15px;margin-right:22px}
+/* One height for every card on every tab, so a long title or a long meta line
+   can never make one card taller than its neighbour. The box is fixed at 56px
+   - the height Lucifer and Peaky Blinders already had - and its two lines are
+   centred inside it. Each line is a single line that shrinks to fit its own
+   card; a line ends in an ellipsis only when it would have to go below the
+   readable minimum. The note never sits in the card face: it is the card's
+   tooltip, so it cannot change the height. */
+.card{height:56px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;contain-intrinsic-size:auto 56px}
+.card h3{font-size:15px;margin:0 22px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{display:none}
+/* a page being fitted lays its cards out for that moment, so a card that is
+   scrolled far off screen is measured exactly like one on the screen */
+.fitrun .card{content-visibility:visible!important}
 .rt{font-size:15px;top:7px;right:9px}
 .meta{font-size:11px}
 .note{font-size:12px;margin-top:4px}
@@ -959,7 +972,7 @@ function backupsUI(){
 snapSave();
 if(BKREST){setTimeout(()=>banner('Your list was restored from a backup taken '+new Date(BKREST).toLocaleString()+'.',window.__bkUndo),900)}
 const by=st=>S.shows.filter(s=>s.st===st&&(!Q||(s.t+' '+s.n+' '+s.g+' '+s.p+' '+s.a).toLowerCase().includes(Q)));
-const card=s=>`<div class="card" data-id="${s.id}" style="--g:${COL[s.g]||'#999'}">${s.r!==''?`<div class="rt">${s.r}</div>`:''}<h3>${esc(s.t)}${s.fv?'&nbsp;<span style="color:#e0526b;font-size:.7em">♥</span>':''}</h3><div class="meta">${esc(s.g)}${s.sg?' › '+esc(s.sg):''}${s.p?' · '+esc(pls(s).join(' / ')):''}${s.ep?' · '+s.ep+' eps':''}</div>${s.n?`<p class="note">${esc(s.n)}</p>`:''}</div>`;
+const card=s=>`<div class="card" data-id="${s.id}"${s.n?` title="${esc(s.n)}"`:''} style="--g:${COL[s.g]||'#999'}">${s.r!==''?`<div class="rt">${s.r}</div>`:''}<h3>${esc(s.t)}${s.fv?'&nbsp;<span style="color:#e0526b;font-size:.7em">♥</span>':''}</h3><div class="meta">${esc(s.g)}${s.sg?' › '+esc(s.sg):''}${s.p?' · '+esc(pls(s).join(' / ')):''}${s.ep?' · '+s.ep+' eps':''}</div></div>`;
 function grouped(l){if(!l.length)return'';const g={};l.forEach(s=>(pls(s).length?pls(s):['Anywhere']).forEach(p=>(g[p]=g[p]||[]).push(s)));return Object.keys(g).sort((a,b)=>(PL.indexOf(a)+1||99)-(PL.indexOf(b)+1||99)).map(k=>`<h2>${esc(k)}<small>${g[k].length}</small></h2><div class="grid">${g[k].map(card).join('')}</div>`).join('')}
 function render(){
  if(window.SLEPT)return;
@@ -995,6 +1008,11 @@ function drawInto(m,page){
  else if(page==='fav')b.innerHTML=favs();
  else if(page==='watched')b.innerHTML=watched();
  else{const l=by(page);b.innerHTML=`<p class="lead">${INTRO[page]}</p>`+(l.length?(page==='towatch'?grouped(l):`<div class="grid">${l.map(card).join('')}</div>`):`<div class="empty">Nothing here yet. Use “Add show”.</div>`)}
+ fitCards(b);
+ /* the browser may still be finishing this page's layout, and the web font is
+    a late arrival, so one more pass on the next frame settles every line
+    against its real width. Cheap: it only touches the lines that overflow. */
+ requestAnimationFrame(()=>{try{fitCards(b)}catch(e){}});
 }
 /* the top bar. The strip is built once per change of the list, then left
    alone: which tab is current is painted from the pager's own position on
@@ -1846,7 +1864,66 @@ function watchBar(){
   if(barSets.length)for(const b of barSets[0])barRO.observe(b);
  }catch(e){}
 }
-function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){}}
+function remeasure(){try{measureBar();paintPager();syncStrip()}catch(e){};try{fitAll(true)}catch(e){}}
+/* ---- one card height ----------------------------------------------------
+   A card's title and meta line are each one line. If a line is wider than its
+   card, that line's type shrinks until it fits, down to a readable minimum;
+   only below that minimum does it end in an ellipsis. Everything here runs
+   when a list is drawn, when the web font arrives and when the width really
+   changes - never while scrolling, never per frame. The result is cached by
+   text and available width, so the same title is only ever measured once. */
+const FITMIN=11;
+/* The real, fractional width of the text inside a line. scrollWidth rounds to
+   whole pixels and clamps at the box width, so it cannot see a line that is a
+   third of a pixel too wide - and that third of a pixel is enough for the
+   browser to draw an ellipsis. A Range measures the text itself. */
+function lineWidth(el){
+ try{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width}catch(e){return el.scrollWidth}
+}
+/* ---- one card height -----------------------------------------------------
+   Every card is the same fixed 56px box, so its two lines have to live inside
+   it: one line of title, one line of meta. A line that is too wide has its own
+   type shrunk until it fits, down to a readable minimum; only a line that
+   still will not fit at that minimum ends in an ellipsis.
+
+   This runs when a list is drawn, when the web font arrives and when the width
+   really changes - never while scrolling, never per frame. It is three passes:
+   clear the sizes, read every line's width in one go, then fix only the few
+   lines that actually overflow. A page that is being skipped off screen is
+   laid out for that moment (the fitrun class), so a card that is scrolled far
+   away is measured exactly like one on the screen. */
+function fitCards(root){
+ if(!root)return;
+ const cards=root.querySelectorAll('.card');
+ if(!cards.length)return;
+ const lines=[];
+ for(const c of cards){
+  const h=c.querySelector('h3'),m=c.querySelector('.meta');
+  if(h)lines.push([h,FITMIN]);
+  if(m)lines.push([m,FITMIN-1]);
+ }
+ for(const l of lines)l[0].style.fontSize='';
+ root.classList.add('fitrun');
+ const meas=[];
+ try{
+  for(const l of lines)meas.push([l[0],l[0].clientWidth,lineWidth(l[0]),l[1]]);
+ }catch(e){root.classList.remove('fitrun');return}
+ for(const m of meas){
+  const el=m[0],avail=m[1],min=m[3];
+  if(!avail||m[2]<=avail)continue;
+  const base=parseFloat(getComputedStyle(el).fontSize)||15;
+  let size=base,n=0;
+  while(lineWidth(el)>avail&&size>min&&n++<20){
+   size=Math.max(min,Math.round((size-0.5)*10)/10);
+   el.style.fontSize=size+'px';
+  }
+ }
+ root.classList.remove('fitrun');
+}
+function fitAll(){
+
+ try{for(const pg of pageEls){const b=pg&&pg.querySelector('.pgc');if(b)fitCards(b)}}catch(e){}
+}
 /* after a font swap or a resize the strip can be left between two pages, which
    shows the next list at the edge of the one you are on */
 function syncStrip(){
@@ -2072,7 +2149,7 @@ pagerEl.addEventListener('pointerdown',onPagerDown,{passive:true});
 pagerEl.addEventListener('pointermove',onPagerMove,{passive:true});
 pagerEl.addEventListener('pointerup',onPagerUp,{passive:true});
 pagerEl.addEventListener('pointercancel',onPagerCancel,{passive:true});
-addEventListener('resize',()=>{pW=0;measureBar();openPager()});
+addEventListener('resize',()=>{pW=0;measureBar();openPager();try{fitAll(true)}catch(e){}});
 /* the web font is a late arrival and it changes every label's width */
 try{
  if(document.fonts){
