@@ -2030,7 +2030,10 @@ function onPagerSettle(){
   /* the page has just been drawn; its cards settle their real heights on the
      next frame, so the fit and the scroll happen there, not here */
   requestAnimationFrame(()=>{
-   if(cY>=hdrH-0.5)pel.scrollTop=hdrH;
+   /* a page that has never been scrolled has no place of its own: it opens at
+      the top of its list, under the bar, when the header is hidden. A page that
+      does have one keeps it, however far down it was. */
+   if(cY>=hdrH-0.5&&pel.scrollTop<=0)pel.scrollTop=hdrH;
    setChrome(pel.scrollTop);
   });
  }
@@ -2119,7 +2122,13 @@ function onPagerUp(e){
  if(!d||e.pointerId!==d.id)return;
  pDrag=null;
  if(d.cap)try{pagerEl.releasePointerCapture(d.id)}catch(err){}
- if(d.axis!=='x'){onPagerSettle();return}
+ /* a tap or a vertical drag never moved the strip: nothing to settle, and the
+    list is left exactly where it is. The one exception is a tap that landed
+    while a settle was still running, which puts the strip on the nearest page */
+ if(d.axis!=='x'){
+  if(Math.abs(pPos-Math.round(pPos))>0.002)settleTo(Math.round(pPos));
+  return;
+ }
  let target=Math.round(pPos);
  const dx=e.clientX-d.x0;
  const v=flickSpeed(d.pts);
@@ -2136,13 +2145,14 @@ function onPagerCancel(e){
  if(!d||e.pointerId!==d.id)return;
  pDrag=null;
  if(d.cap)try{pagerEl.releasePointerCapture(d.id)}catch(err){}
- if(d.axis==='x')settleTo(Math.round(pPos));else onPagerSettle();
+ if(d.axis==='x')settleTo(Math.round(pPos));
 }
 /* a tab tap is the same move the finger makes, so the bar travels with it */
 function goTo(i,smooth){
  i=Math.max(0,Math.min(PAGES.length-1,i));
- drawPage(i);
+ /* the tab you are already on: nothing to do, and nothing is drawn or moved */
  if(Math.abs(pPos-i)<0.002)return;
+ drawPage(i);
  if(smooth&&!reduceMotion.matches)settleTo(i);
  else{pPos=i;paintPos();onPagerSettle()}
 }
