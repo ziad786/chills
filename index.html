@@ -1157,7 +1157,7 @@ function tonight(){
 /* ---- quotes: one full page per show ---- */
 const qList=s=>Array.isArray(s&&s.q)?s.q:[];
 let QS='',QPREV='',QFROM='';
-function qBack(){const id=QPREV,from=QFROM;QPREV='';QFROM='';if(!id||!S.shows.some(x=>x.id===id))return;if(from==='pv')openPic(id);else openM(id)}
+function qBack(){const id=QPREV,from=QFROM;QPREV='';QFROM='';if(!id||!S.shows.some(x=>x.id===id))return;if(from==='pv')openPic(id);else{openPic(id);swGo(1,true)}}
 function qOpen(id,from){const s=S.shows.find(x=>x.id===id);if(!s)return;QS=id;QPREV=id;QFROM=from||'ov';const p=$('#qp');p.hidden=false;qRender(id);p.scrollTop=0}
 function qClose(){const p=$('#qp');if(p.hidden)return;p.hidden=true;QS='';qBack()}
 function qRender(id){const s=S.shows.find(x=>x.id===id);if(!s)return;const p=$('#qp'),L=qList(s);
@@ -1284,7 +1284,7 @@ function openM(id,host){
   if(d.c&&!S.cs)S.cs=sid;
   if(!d.c&&S.cs===sid){const o=S.shows.find(x=>x.c&&x.id!==sid);S.cs=o?o.id:null}
   PVB='';save();ov.hidden=true;render()};
- if(id)$('#f_qb').onclick=()=>{ov.hidden=true;qOpen(id,'ov')};
+ if(id)$('#f_qb').onclick=()=>{swClose();qOpen(id,'ov')};
  if(id)$('#dl').onclick=()=>{S.del=S.del||{};S.del[id]=Date.now();S.shows=S.shows.filter(x=>x.id!==id);if(S.cs===id)S.cs=null;setPic(id,null);if(!S.shows.length)S.cleared=1;PVB='';save();ov.hidden=true;render()};
 }
 /* ---- picture first, details second ---- */
@@ -1735,12 +1735,13 @@ function armOne(){
 function arm(n){for(let i=0;i<n;i++){if(!armOne())break}}
 function layers(){const a=[];
  if(menuOpen())a.push('mn');
- if(!$('#pv').hidden)a.push('pv');
- if(!$('#cp').hidden)a.push('cp');
- if(!$('#fv').hidden)a.push('fv');
- if(!$('#ov').hidden)a.push('ov');
  if(!$('#qp').hidden)a.push('qp');
  if(EDIT)a.push('edit');
+ if(!$('#cp').hidden)a.push('cp');
+ if(!$('#fv').hidden)a.push('fv');
+ const tr=$('#swtrack');
+ if(tr&&!tr.hidden)a.push('sw');
+ else if(!$('#ov').hidden)a.push('ov');
  return a}
 function hClose(tag){
  if(tag==='mn')closeMenu();
@@ -1750,6 +1751,7 @@ function hClose(tag){
  else if(tag==='pv'){const e=$('#pv');if(e)e.hidden=true;PVB=''}
  else if(tag==='ov'){const e=$('#ov');if(e)e.hidden=true;if(PVB){const b=PVB;PVB='';if(S.shows.some(x=>x.id===b))openPic(b)}}
  else if(tag==='edit')setEdit(false);
+ else if(tag==='sw')swClose();
 }
 /* Back with nothing open goes home: the Watched list, which is the app's home
    page. Any other tab - Tonight, Favorites, Watching, To Watch, On Hold,
