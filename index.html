@@ -2,10 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Chills</title>
-<meta name="description" content="Chills: a personal TV watchlist. Shows are sorted into Watched, Watching, To Watch, On Hold, Dropped and a Someday Shelf, with a favourites page, comfort-show slot, platform batching, one-line notes, episode counts, personal ratings and posters. Dark gold editorial look.">
+<title>Puzzle</title>
+<meta name="description" content="Puzzle: a personal TV watchlist. Shows are sorted into Watched, Watching, To Watch, On Hold, Dropped and a Someday Shelf, with a favourites page, comfort-show slot, platform batching, one-line notes, episode counts, personal ratings and posters. Dark gold editorial look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
-<style>html:has(#splash){background:#000000}</style>
+<style>html:has(#splash){background:#000000}
+.pv,.ov{--gold:var(--add);--addfg:#fff}
+/* The show view is two full-screen pages in one swipeable track: the picture,
+   then the details. Both are moved by transform only - no layout, no
+   re-render - so a swipe never costs a frame of layout. */
+.swtrack{position:fixed;inset:0;z-index:62;display:flex;width:200%;height:100%;background:#000;will-change:transform;transform:translate3d(0,0,0)}
+.swp{position:relative;flex:0 0 50%;width:50%;height:100%;overflow:hidden;background:#000}
+.swp>.pv,.swp>.ov{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
+.swp>.pv{touch-action:pan-y}
+.swp>.ov{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+/* red, not gold, on both show screens - driven by the accent the Edit screen
+   sets, so the colour setting and the other themes still work */
+#pv .pvr{color:var(--add)}
+#pv .pvdots i.on{background:var(--add)}
+#pv .pvbtns button{background:var(--add);border-color:var(--add);color:#fff}
+#pv .pvbtns button.on{box-shadow:inset 0 0 0 2px #fff}
+#pv .pvx{color:#fff}
+.ov.det .rb.on,.ov.det .chip.on{background:var(--add);border-color:var(--add);color:#fff}
+.ov.det .hrt .hb.on{color:var(--add)}
+.ov.det #f_qb,.ov.det #sv{background:var(--add);border-color:var(--add);color:#fff}
+.ov.det{background:var(--bg);backdrop-filter:none;padding:0;display:block;overflow:auto}
+.ov.det .md{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;width:100%;max-width:560px;min-height:100%;max-height:none;margin:0 auto;border:0;border-radius:0;background:var(--bg);box-shadow:none;overflow:visible;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.ov.det .mhd{position:sticky;top:0;z-index:2;flex:1 0 100%;display:flex;align-items:center;gap:10px;background:var(--bg);margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+.ov.det .dth{width:48px;height:68px;object-fit:cover;border-radius:8px}
+.ov.det .md>:not(.mhd){flex-basis:100%}
+.ov.det .md>label{margin:14px 0 0}
+.ov.det .two{background:var(--card);border-radius:14px;padding:6px 12px 12px}
+.ov.det #f_st{display:none}
+.ov.det .chips{display:flex;flex-wrap:wrap;gap:8px}
+.ov.det .rgrid{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px}
+.ov.det .chip.on,.ov .pri,#pvdet{background:var(--add);border-color:var(--add);color:#fff}
+.ov.det #f_qb{width:100%;min-height:48px}
+.ov.det .two.one{display:block}
+/* the rating is the row you tap, so the number box behind it is not shown */
+.ov.det #f_r{display:none}
+/* platforms and the note sit on their own soft cards, like the rest */
+.ov.det #f_p{background:var(--card);border-radius:14px;padding:12px}
+.ov.det #f_qb{background:var(--add);border-color:var(--add);color:#fff}
+/* the header title follows the theme like every other heading: white in dark,
+   the normal heading colour in light */
+.ov.det .mhd h2{font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--fg)}
+.ov.det .mhd{background:var(--bg)}
+
+</style>
 <meta name="theme-color" content="#000000">
 <script>
 /* Chills keeps every key, database and cache name it owns in this one block.
@@ -45,7 +88,7 @@ if(dz&&dz.orig)document.documentElement.classList.add('classic')}catch(e){}</scr
    var d=document.createElement('div');
    d.setAttribute('role','alert');
    d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:#0f0e0c;color:#ece5d6;font:400 15px/1.5 system-ui,sans-serif';
-   d.innerHTML='<div style="font:600 26px/1.2 Georgia,serif;color:#d4af5f">Chills</div>'+
+   d.innerHTML='<div style="font:600 26px/1.2 Georgia,serif;color:#d4af5f">Puzzle</div>'+
     '<div style="max-width:30ch;color:#b3a794">'+msg+'</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'+
     '<button id="wlf" style="min-height:46px;padding:0 26px;border:1px solid #d4af5f;border-radius:12px;background:#d4af5f;color:#0f0e0c;font:600 15px system-ui,sans-serif">Reload</button>'+
@@ -115,11 +158,11 @@ if(dz&&dz.orig)document.documentElement.classList.add('classic')}catch(e){}</scr
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Chills">
+<meta name="apple-mobile-web-app-title" content="Puzzle">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="icons/apple-touch-red.png">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Jost:wght@300;400;500&amp;family=Cinzel:wght@500;700&amp;family=Playfair+Display:wght@500;700&amp;family=Josefin+Sans:wght@300;400&amp;family=Inter:wght@300;400;500&amp;display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--bg:#f6f1e7;--fg:#1d1b19;--mut:#7a7165;--card:#fffdf8;--line:#e0d6c3;--gold:#9a7424;--title:#e50914;--ind:#e50914;--add:#e50914;--tbg:#f6f1e7;--tfg:#1d1b19;--tmut:#7a7165;--tcard:#fffdf8;--tline:#e0d6c3;--tgold:#9a7424;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--fg:#ece5d6;--mut:#988f80;--card:#181613;--line:#2c2820;--gold:#d4af5f;--title:#e50914;--ind:#e50914;--add:#e50914;--tbg:#000000;--tfg:#ece5d6;--tmut:#988f80;--tcard:#181613;--tline:#2c2820;--tgold:#d4af5f;color-scheme:dark}}
@@ -513,24 +556,24 @@ html.lock{overflow:hidden}
 .pv{position:fixed;inset:0;z-index:62;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 14%,#1b1712 0%,#0d0c0a 58%,#070706 100%);color:#f4e9d8;overflow:hidden}
 .pvt{position:absolute;top:0;right:0;left:0;display:flex;justify-content:flex-end;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;z-index:3}
 .pvx{width:46px;height:46px;border:0;border-radius:50%;background:rgba(24,21,17,.82);color:#f4e9d8;font-size:17px;line-height:1;display:grid;place-items:center}
-.pvx:focus-visible{outline:2px solid #d4af5f;outline-offset:2px}
+.pvx:focus-visible{outline:2px solid var(--add);outline-offset:2px}
 .pvb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(50px + env(safe-area-inset-top,0px)) 12px 10px;overflow:hidden;cursor:pointer}
 .pvb img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 20px 56px rgba(0,0,0,.62),inset 0 0 0 1px rgba(244,233,216,.13);image-rendering:auto}
 .pvb img.fill{width:100%;height:auto;max-height:100%;object-fit:contain}
 .pvi{flex:none;padding:0 20px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
 .pvi b{display:block;font:600 26px/1.15 "Cormorant Garamond",Georgia,serif;color:#f4e9d8}
 .pvi .pvm{margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b3a794}
-.pvi .pvr{margin-top:4px;font-size:13px;color:#d4af5f}
+.pvi .pvr{margin-top:4px;font-size:13px;color:var(--add)}
 .pvi .pvh{color:#ff5c7a;letter-spacing:3px;font-size:14px}
 .pvbtns{margin:14px 0 0}
-.pvbtns button{width:100%;min-height:46px;border-radius:10px;background:#d4af5f;border:1px solid #d4af5f;color:#141210;font-weight:500;letter-spacing:.04em}
+.pvbtns button{width:100%;min-height:46px;border-radius:10px;background:var(--add);border:1px solid var(--add);color:#141210;font-weight:500;letter-spacing:.04em}
 .pvbtns button:focus-visible{outline:2px solid #f4e9d8;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.pv.in .pvb{animation:pvin2 .24s ease-out both}}
 @keyframes pvin2{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .phh{flex:1 0 100%;font-size:11px;color:var(--mut);letter-spacing:.02em}
 .pvchg{margin:6px 0 0}
 .pvchg button{width:100%;min-height:44px;border:0;background:transparent;color:#b3a794;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.pvchg button:focus-visible{outline:2px solid #d4af5f;outline-offset:2px;border-radius:8px}
+.pvchg button:focus-visible{outline:2px solid var(--add);outline-offset:2px;border-radius:8px}
 /* ---------- swipe: the picture and the details are two pages of one loop ---------- */
 .pv,.ov{touch-action:pan-y}
 .pv.sw,.ov.sw{will-change:transform}
@@ -548,7 +591,7 @@ html.lock{overflow:hidden}
 .pvph .phn{font-size:9.5px;line-height:1.4;letter-spacing:.16em;text-transform:uppercase;color:#9c917f}
 .pvdots{display:flex;gap:7px;justify-content:center;margin:14px 0 0}
 .pvdots i{width:6px;height:6px;border-radius:50%;background:rgba(244,233,216,.24);transition:background .2s,transform .2s}
-.pvdots i.on{background:#d4af5f;transform:scale(1.2)}
+.pvdots i.on{background:var(--add);transform:scale(1.2)}
 #bkbar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-size:13px;line-height:1.35}
 #bkbar span{flex:1}
 #bkbar button{padding:6px 10px;font-size:12px;white-space:nowrap}
@@ -568,7 +611,7 @@ requestAnimationFrame(function(){var s=document.getElementById("splash");if(!s)r
 <div class="w">
 <div id="chrome" hidden>
 <header>
- <div class="hdtop"><div><h1><em>Chills</em></h1><div class="sub" id="sub"></div></div><div class="hdb"><button id="th" title="Light / dark" aria-label="Light or dark theme">◐</button><button id="mn" title="More" aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋮</button></div></div>
+ <div class="hdtop"><div><h1><em>Puzzle</em></h1><div class="sub" id="sub"></div></div><div class="hdb"><button id="th" title="Light / dark" aria-label="Light or dark theme">◐</button><button id="mn" title="More" aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋮</button></div></div>
  <div class="tools"><input id="q" type="search" placeholder="Search title, note, actor…"><button class="pri" id="add">+ Add show</button></div>
  <div id="menu" role="menu" aria-label="More options" hidden><button role="menuitem" id="eb">Edit</button><button role="menuitem" id="ex">Export</button><button role="menuitem" id="im">Import</button><button role="menuitem" id="bk" title="Backups">Backups</button></div>
 </header>
@@ -587,6 +630,10 @@ requestAnimationFrame(function(){var s=document.getElementById("splash");if(!s)r
 </div>
 </div>
 <div id="ov" class="ov" hidden></div>
+<div id="swtrack" class="swtrack" hidden>
+ <section class="swp" id="swp0"></section>
+ <section class="swp" id="swp1"></section>
+</div>
 <div id="pv" class="pv" hidden></div>
 <div id="fv" class="fv" hidden></div>
 <div id="qp" class="qp" hidden></div>
@@ -1122,7 +1169,7 @@ function qRender(id){const s=S.shows.find(x=>x.id===id);if(!s)return;const p=$('
 function qEdit(id,qi){
  const s=S.shows.find(x=>x.id===id);if(!s)return;
  const e=qList(s).find(x=>x.i===qi)||{k:'quote',t:'',s:''};let K=e.k==='note'?'note':'quote';
- const ov=$('#ov');ov.hidden=false;
+ const ov=$('#ov');ov.className='ov';ov.hidden=false;
  const paint=()=>{ov.innerHTML='<div class="md" style="display:block"><div style="display:flex;justify-content:space-between;align-items:flex-start"><h2>'+(qi?'Edit quote':'Add a quote')+'</h2><button type="button" id="qx" style="padding:2px 10px">✕</button></div>'+
   '<label style="display:block">Kind</label><div class="chips" style="margin:2px 0 0"><button type="button" class="chip qk'+(K==='quote'?' on':'')+'" data-k="quote">Quote</button><button type="button" class="chip qk'+(K==='note'?' on':'')+'" data-k="note">Note</button></div>'+
   '<label style="display:block">'+(K==='note'?'Note':'The quote')+'</label><textarea id="q_t" class="qta" placeholder="'+(K==='note'?'What you made of it…':'Paste the line…')+'">'+esc(e.t)+'</textarea>'+
@@ -1140,23 +1187,27 @@ function qEdit(id,qi){
  };
  paint();
 }
-function openM(id){
+function openM(id,host){
  OVSTALE='';OVID=id||'';CHGFROM='';
  const s=id?S.shows.find(x=>x.id===id):{t:'',g:'Drama',p:'Netflix',r:'',ep:'',n:'',a:'',c:0,st:SN[V]?V:'towatch'};
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
- const ov=$('#ov');ov.hidden=false;
- ov.innerHTML=`<div class="md"><div class="mhd"><h2 style="flex:1;min-width:0">${id?'Show details':'Add a show'}</h2>${id?'<button type="button" id="f_pic" style="padding:8px 13px;font-size:12px;min-height:40px;white-space:nowrap">Picture</button>':''}<button type="button" id="cx2" style="padding:2px 10px">✕</button></div>
+ const ov=$('#ov');if(!host&&!id)try{swUnmount()}catch(e){};ov.className=id?'ov det':'ov';ov.hidden=false;
+ ov.innerHTML=`<div class="md"><div class="mhd">${id&&picTile(s)?`<img class="dth" alt="" src="${picTile(s)}">`:''}<h2 style="flex:1;min-width:0">${id?esc(s.t):'Add a show'}</h2>${id?'<button type="button" id="f_pic" style="padding:8px 13px;font-size:12px;min-height:40px;white-space:nowrap">Picture</button>':''}<button type="button" id="cx2" style="padding:2px 10px">✕</button></div>
  <label>Title</label><input id="f_t" value="${esc(s.t)}">
- <div class="two"><div><label>List</label><select id="f_st">${ST.map(([k,n])=>`<option value="${k}" ${k===s.st?'selected':''}>${n}</option>`).join('')}</select></div><div></div></div><label>Platforms (tap one or more)</label><div class="chips" id="f_p" style="margin:4px 0 0">${PL.map(p=>`<button type="button" class="chip pc ${pls(s).includes(p)?'on':''}" data-pp="${p}">${p}</button>`).join('')}</div>
- <div class="two"><div><label>Genre</label><select id="f_g">${o(GE,s.g)}</select></div><div><label>My rating /10</label><input id="f_r" type="number" min="0" max="10" step="0.5" value="${s.r}"></div></div>
- <div class="two"><div><label>Total episodes</label><input id="f_ep" type="number" min="0" value="${s.ep}"></div><div id="f_sgw"><label>Sub-genre</label><select id="f_sg"><option value="">None</option><option ${s.sg==='Teen'?'selected':''}>Teen</option></select></div></div>
- <label>One-line context note</label><input id="f_n" maxlength="40" placeholder="dark, slow burn" value="${esc(s.n)}">
+ <div class="two"><div><label>List</label><select id="f_st">${ST.map(([k,n])=>`<option value="${k}" ${k===s.st?'selected':''}>${n}</option>`).join('')}</select><div class="chips" id="f_stc">${ST.map(([k,n])=>`<button type="button" class="chip ${k===s.st?'on':''}" data-st="${k}">${n}</button>`).join('')}</div></div></div><label>Platforms (tap one or more)</label><div class="chips" id="f_p" style="margin:4px 0 0">${[...PL].sort((a,b)=>pls(s).includes(b)-pls(s).includes(a)).map(p=>`<button type="button" class="chip pc ${pls(s).includes(p)?'on':''}" data-pp="${p}">${p}</button>`).join('')}</div>
+ <div class="two"><div><label>Genre</label><select id="f_g">${o(GE,s.g)}</select></div><div><label>Total episodes</label><input id="f_ep" type="number" min="0" value="${s.ep}"></div></div>
+ <div class="two one"><div><label>My rating /10</label><input id="f_r" type="number" min="0" max="10" step="0.5" value="${s.r}"><div class="chips rgrid" id="f_rc">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="chip ${+s.r===n?'on':''}" data-r="${n}">${n}</button>`).join('')}</div></div></div>
+ <div id="f_sgw"><label>Sub-genre</label><select id="f_sg"><option value="">None</option><option ${s.sg==='Teen'?'selected':''}>Teen</option></select></div>
+ <label>One-line context note</label><textarea id="f_n" class="qta" maxlength="40" placeholder="dark, slow burn">${esc(s.n)}</textarea>
  ${id?'<div class="row" style="margin:8px 0 4px;flex:1 0 100%"><button type="button" id="f_qb">Quotes'+(qList(s).length?' · '+qList(s).length:'')+' ›</button></div>':''}
  <label id="f_fvl">Favourite</label><div class="hrt" id="f_fv" role="group" aria-labelledby="f_fvl">${[1,2,3,4].map(n=>`<button type="button" class="hb${(s.fv||0)>=n?' on':''}" data-hv="${n}" aria-pressed="${(s.fv||0)===n}" aria-label="${n} heart${n>1?'s':''}"><span aria-hidden="true">${(s.fv||0)>=n?'♥':'♡'}</span></button>`).join('')}</div>
  <label>Poster picture</label><div class="row prow" id="f_prow" style="margin-top:2px;gap:8px"><label class="pthumb${pic(s)?'':' none'}" for="f_pf" id="f_pth"><img id="f_pv" alt="" ${picTile(s)?`src="${picTile(s)}"`:''} style="${pic(s)?'':'display:none'}"><span class="pth" id="f_pth2">${pic(s)?'':'Tap to add'}</span></label><label class="pbtn" for="f_pf" id="f_pb" role="button" tabindex="0">${pic(s)?'Change picture':'Add a picture'}</label><button type="button" id="f_pr"${pic(s)?'':' hidden'}>Remove</button><span id="f_ph" class="phh"></span></div><input type="file" id="f_pf" class="finput" accept="image/*">
  <label>Actors (comma separated, powers the map)</label><input id="f_a" value="${esc(s.a)}">
  <label class="ck"><input id="f_c" type="checkbox" ${s.c?'checked':''}> Comfort show (can sit in the fallback slot)</label>
  <div class="row" style="margin-top:16px"><button class="pri" id="sv">Save</button><button id="cx">Cancel</button>${id?'<button id="dl" style="margin-left:auto">Delete</button>':''}</div></div>`;
+ ov.querySelectorAll('#f_stc .chip').forEach(b=>b.onclick=()=>{$('#f_st').value=b.dataset.st;ov.querySelectorAll('#f_stc .chip').forEach(x=>x.classList.toggle('on',x===b))});
+ const rc=()=>ov.querySelectorAll('#f_rc .chip').forEach(x=>x.classList.toggle('on',+x.dataset.r===+$('#f_r').value));
+ ov.querySelectorAll('#f_rc .chip').forEach(b=>b.onclick=()=>{$('#f_r').value=b.dataset.r;rc()});$('#f_r').oninput=rc;
  const bye=()=>{const back=CHGFROM||PVB;CHGFROM='';PVB='';ov.hidden=true;if(back&&S.shows.some(x=>x.id===back))openPic(back)};
  $('#cx').onclick=$('#cx2').onclick=bye;
  if(id&&$('#f_pic'))$('#f_pic').onclick=()=>{PVB='';ov.hidden=true;openPic(id)};
@@ -1237,6 +1288,48 @@ function openM(id){
 /* ---- picture first, details second ---- */
 let PVB='',PVID='',OVSTALE='',OVID='',CHGFROM='';
 function pvMeta(s){return [s.g+(s.sg?' \u203a '+s.sg:''),pls(s).join(' / '),s.ep?s.ep+' eps':''].filter(Boolean).join(' \u00b7 ')}
+let SWI=0,SWX=0,SWRAF=0;
+/* mount the two pages in one track: the picture is page 0, the details is
+   page 1. Both already exist as overlays; here they simply become the two
+   pages of the same swipe. */
+function swMount(){
+ const tr=$('#swtrack');if(!tr)return;
+ const pv=$('#pv'),ov=$('#ov');
+ if(pv.parentElement!==$('#swp0'))$('#swp0').appendChild(pv);
+ if(ov.parentElement!==$('#swp1'))$('#swp1').appendChild(ov);
+ tr.hidden=false;
+}
+function swUnmount(){
+ const tr=$('#swtrack');if(!tr)return;
+ const pv=$('#pv'),ov=$('#ov');
+ if(pv&&pv.parentElement!==document.body)document.body.appendChild(pv);
+ if(ov&&ov.parentElement!==document.body)document.body.appendChild(ov);
+ tr.hidden=true;if(pv)pv.hidden=true;if(ov)ov.hidden=true;
+}
+/* move the track. Transform only: nothing re-lays-out, nothing re-renders. */
+function setTrack(px){SWX=px;const t=$('#swtrack');if(t)t.style.transform='translate3d('+px.toFixed(2)+'px,0,0)'}
+/* the dots and the active button follow the finger, not the settle */
+function updateDots(prog){
+ const pv=$('#pv');if(!pv)return;
+ const ds=pv.querySelectorAll('.pvdots i');
+ if(ds.length===2){ds[0].classList.toggle('on',prog<0.5);ds[1].classList.toggle('on',prog>=0.5)}
+ const b=pv.querySelector('#pvdet');if(b)b.classList.toggle('on',prog>=0.5);
+}
+function swCancel(){if(SWRAF)cancelAnimationFrame(SWRAF);SWRAF=0}
+/* go to page 0 (picture) or 1 (details); instant skips the animation */
+function swGo(i,instant){
+ swCancel();SWI=i;
+ const W=Math.max(240,innerWidth||390),target=-i*W;
+ if(instant||RM()){setTrack(target);updateDots(i);return}
+ const from=SWX,t0=performance.now(),dur=250;
+ const step=t=>{
+  const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),x=from+(target-from)*e;
+  setTrack(x);updateDots(-x/W);
+  if(k<1)SWRAF=requestAnimationFrame(step);else{SWRAF=0;setTrack(target);updateDots(i)}
+ };
+ SWRAF=requestAnimationFrame(step);
+}
+function swClose(){swCancel();try{swUnmount()}catch(e){}PVID='';PVB=''}
 function openPic(id){
  const s=S.shows.find(x=>x.id===id);if(!s)return;
  const p=$('#pv'),u=pic(s),own=hasPhoto(s);
@@ -1257,26 +1350,44 @@ function openPic(id){
   '<div class="pvdots" aria-hidden="true"><i class="on"></i><i></i></div>'+
   '<div class="pvbtns"><button type="button" id="pvdet">Details</button><button type="button" id="pvq" class="alt">Quotes</button></div>'+
   '<div class="pvchg"><button type="button" id="pvchg">'+(own?'Change or remove picture':'Add a picture')+'</button></div></div>';
- /* a stored photo that the first read missed still reaches the page */
+ /* the details page is drawn before the swipe can reach it */
+ openM(id);
+ try{swMount();p.hidden=false;$('#ov').scrollTop=0}catch(e){}
+ swGo(0,true);
  if(!own)idbDo('readonly',st=>st.get(id)).then(rec=>{
   if(rec&&rec.b&&PVID===id&&!p.hidden&&!SWP&&!hasPhoto(s)){picHold(id,rec);openPic(id)}
  }).catch(()=>{});
- const go=()=>{PVB=id;p.hidden=true;openM(id)};
  const chg=()=>{
-  PVB=id;p.hidden=true;openM(id);CHGFROM=id;
-  /* one tap does it all: the details open on the picture row and the phone's
-     picker comes up in the same gesture, so there is no second thing to find. */
+  PVB=id;swClose();openM(id);CHGFROM=id;
   const f=$('#f_pf');if(f){try{f.click()}catch(e){}}
   setTimeout(()=>{const r=$('#f_prow');if(r){try{r.scrollIntoView({block:'center'})}catch(e){}}
    const b=$('#f_pb');if(b){try{b.focus()}catch(e){}}},90);
  };
- $('#pvx').onclick=()=>{PVB='';PVID='';p.hidden=true};
+ $('#pvx').onclick=()=>swClose();
  $('#pvchg').onclick=chg;
- $('#pvdet').onclick=go;
- $('#pvq').onclick=()=>{PVB='';p.hidden=true;qOpen(id,'pv')};
- $('#pvb').onclick=go;
- $('#pvb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
- p.onclick=e=>{if(e.target===p){PVB='';PVID='';p.hidden=true}};
+ $('#pvdet').onclick=()=>swGo(1);
+ $('#pvq').onclick=()=>{const i=PVID;swClose();PVB='';qOpen(i,'pv')};
+ $('#pvb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swGo(1)}};
+ /* taps on the picture page: the right half opens the details, the left half
+    closes the show. A tap on a button belongs to that button and nothing else,
+    and a drag is never a tap. */
+ p.onclick=e=>{
+  if(SWCLICK)return;
+  if(e.target.closest('button'))return;
+  const r=p.getBoundingClientRect();
+  if(e.clientX-r.left>r.width/2)swGo(1);else swClose();
+ };
+ /* back, close and Picture all return to the picture page */
+ const cx=$('#cx'),cx2=$('#cx2'),fpic=$('#f_pic');
+ const back=()=>swGo(0);
+ if(cx)cx.onclick=back;if(cx2)cx2.onclick=back;
+ if(fpic)fpic.onclick=back;
+ /* saving keeps him on the show: the details redraw from what was saved */
+ const sv=$('#sv');
+ if(sv){const run=sv.onclick;sv.onclick=e=>{
+  if(run)run.call(sv,e);
+  setTimeout(()=>{try{if(!$('#swtrack').hidden){openM(id);$('#ov').scrollTop=0;swGo(0)}}catch(x){}},0);
+ }}
 }
 /* ---- swipe: picture <-> details, looping, follows the finger ---- */
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1298,15 +1409,12 @@ function swReset(){const pv=$('#pv'),ov=$('#ov');[pv,ov].forEach(el=>{try{el.get
 function swStart(e){
  if(e&&e.isPrimary===false){SWP=null;return}
  if(SWP||(e.pointerType==='mouse'&&e.button!==0))return;
+ const tr=$('#swtrack');if(!tr||tr.hidden)return;
  if(!$('#qp').hidden)return;
- const t=e.target;
- if(t.closest('input,textarea,select,.chips,.hrt,#cp,#db,#bkbar,#f_pf,.pvchg'))return;
- const pv=$('#pv'),ov=$('#ov');let from='',id='';
- if(!pv.hidden&&ov.hidden){from='pv';id=PVID}
- else if(!ov.hidden&&pv.hidden&&(PVB||OVID)){from='ov';id=PVB||OVID}
- if(!from||!id||!S.shows.some(x=>x.id===id))return;
- swReset();
- SWP={from:from,id:id,x:e.clientX,y:e.clientY,dx:0,lock:false,W:Math.max(240,innerWidth||390)};
+ if(e.target.closest('input,textarea,select,.chips,.hrt,#cp,#db,#bkbar,#f_pf,.pvchg,button,a'))return;
+ /* a finger on the track grabs it wherever it is, even mid-animation */
+ swCancel();
+ SWP={x:e.clientX,y:e.clientY,lock:false,W:Math.max(240,innerWidth||390),from:SWI,vx:0,lx:e.clientX,lt:Date.now()};
  swLast=Date.now();swWatch();
 }
 function swMove(e){
@@ -1314,48 +1422,42 @@ function swMove(e){
  swLast=Date.now();swWatch();
  const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y;
  if(!SWP.lock){
-  if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){SWP=null;return}
-  if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.25)return;
-  SWP.lock=true;
-  if(SWP.from==='pv'){if(OVSTALE===SWP.id)$('#ov').hidden=false;else openM(SWP.id);PVB=SWP.id}
-  else{openPic(SWP.id);$('#pv').style.zIndex='59'}
+  /* a mostly-vertical drag belongs to the page: it scrolls, it does not swipe */
+  if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SWP=null;return}
+  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;
+  SWP.lock=true;swCancel();
   try{document.body.style.userSelect='none'}catch(x){}
  }
- const W=SWP.W,pv=$('#pv'),ov=$('#ov');let d=dx;
- pv.classList.add('sw');ov.classList.add('sw');
- if(SWP.from==='pv'){d=Math.max(-W,Math.min(0,dx));pv.style.transform='translate3d('+d+'px,0,0)';ov.style.transform='translate3d('+(W+d)+'px,0,0)'}
- else{d=Math.min(W,Math.max(0,dx));ov.style.transform='translate3d('+d+'px,0,0)';pv.style.transform='translate3d('+(d-W)+'px,0,0)'}
- SWP.dx=d;
+ const W=SWP.W,base=-SWP.from*W;
+ let d=base+dx;
+ if(d>0)d=d*0.32;else if(d<-W)d=-W+(d+W)*0.32;
+ setTrack(d);
+ updateDots(-d/W);
+ const now=Date.now(),dt=now-SWP.lt;
+ if(dt>0){SWP.vx=(e.clientX-SWP.lx)/dt;SWP.lx=e.clientX;SWP.lt=now}
 }
 function swEnd(){
  const s=SWP;SWP=null;clearTimeout(swW);
  if(!s)return;
  try{document.body.style.userSelect=''}catch(x){}
- if(!s.lock)return;
- SWCLICK=true;setTimeout(()=>{SWCLICK=false},350);
- const W=s.W,pv=$('#pv'),ov=$('#ov'),d=s.dx;
- const far=Math.abs(d)>Math.min(92,W*0.24);
- const dur=RM()?0:Math.min(300,Math.max(150,Math.abs(d)*0.55));
- const ease='cubic-bezier(.2,.62,.3,1)';
- const anim=(el,a,b)=>el.animate([{transform:'translate3d('+a+'px,0,0)'},{transform:'translate3d('+b+'px,0,0)'}],{duration:dur,easing:ease,fill:'both'});
- const done=(el)=>{el.style.transform='';el.classList.remove('sw');try{el.getAnimations().forEach(a=>a.cancel())}catch(x){}};
- if(s.from==='pv'){
-  if(far){
-   anim(pv,d,-W).onfinish=()=>{pv.hidden=true;done(pv);PVB=s.id};
-   anim(ov,W+d,0).onfinish=()=>done(ov);
-  }else{
-   anim(pv,d,0).onfinish=()=>done(pv);
-   anim(ov,W+d,W).onfinish=()=>{ov.hidden=true;done(ov);PVB='';OVSTALE=s.id};
-  }
- }else{
-  if(far){
-   anim(ov,d,W).onfinish=()=>{ov.hidden=true;done(ov);OVSTALE=s.id;PVB=''};
-   anim(pv,d-W,0).onfinish=()=>{done(pv);pv.style.zIndex=''};
-  }else{
-   anim(ov,d,0).onfinish=()=>done(ov);
-   anim(pv,d-W,-W).onfinish=()=>{pv.hidden=true;done(pv);pv.style.zIndex=''};
-  }
- }
+ if(!s.lock){SWCLICK=false;return}
+ /* a drag is not a tap: the picture page must not treat it as one */
+ SWCLICK=true;setTimeout(()=>{SWCLICK=false},380);
+ const W=s.W,prog=-SWX/W;
+ const moved=Math.abs(SWX+s.from*W);
+ const far=moved>Math.min(96,W*0.26);
+ const flick=Math.abs(s.vx)>0.45;
+ let to=s.from;
+ if(far||flick){if(s.vx<-0.2)to=1;else if(s.vx>0.2)to=0;else to=prog>s.from+0.5?1:0}
+ to=Math.max(0,Math.min(1,to));
+ swGo(to);
+}
+/* kept for anything that slides straight to a show's details */
+function slideTo(id){
+ if(SWP)return;
+ const p=$('#pv');
+ if(!p||p.hidden){openPic(id)}
+ else{openM(id);try{swMount()}catch(e){};swGo(1)}
 }
 $('#pv').addEventListener('pointerdown',swStart);
 $('#ov').addEventListener('pointerdown',swStart);
@@ -2263,5 +2365,6 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventLi
  sp.addEventListener('click',skip);
 })();
 </script>
+<script src="puzzle-native.js"></script>
 </body>
 </html>
