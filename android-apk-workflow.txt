@@ -1,0 +1,114 @@
+# Build the Puzzle APK on GitHub, from the phone.
+#
+# Actions -> Build Puzzle APK -> Run workflow. When it finishes, the APK is on
+# the Releases page of this repo, as a file called Puzzle.apk, ready to tap.
+#
+# Nothing in this workflow needs the signing key to be in the repo: it is read
+# out of the repository secrets and thrown away when the job ends.
+
+name: Build Puzzle APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Version code. Must be higher than the last build for an update to install."
+        required: true
+        default: "2"
+      version_name:
+        description: "Version name, shown in Android settings."
+        required: true
+        default: "1.1"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: The live site must be untouched
+        run: |
+          got=$(sha256sum index.html | cut -c1-8)
+          if [ "$got" != "13b6de37" ]; then
+            echo "index.html is not the live site any more (sha256 starts with $got, expected 13b6de37)."
+            echo "This build only wraps the live app, so it stops here."
+            exit 1
+          fi
+          echo "index.html is the live one."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.2.1"
+
+      - name: Install the build tools
+        working-directory: android-app
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the web copy, the icons, and sync
+        working-directory: android-app
+        run: |
+          node scripts/prepare-web.mjs
+          bash scripts/make-icons.sh
+          npx cap sync android
+
+      - name: Take the signing key out of the secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.PUZZLE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "The secret PUZZLE_KEYSTORE_BASE64 is missing or empty."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/puzzle.jks"
+          echo "keystore bytes: $(wc -c < "$RUNNER_TEMP/puzzle.jks")"
+
+      - name: Build the APK
+        working-directory: android-app/android
+        env:
+          PUZZLE_KEYSTORE: ${{ runner.temp }}/puzzle.jks
+          PUZZLE_KEYSTORE_PASSWORD: ${{ secrets.PUZZLE_KEYSTORE_PASSWORD }}
+          PUZZLE_KEY_ALIAS: ${{ secrets.PUZZLE_KEY_ALIAS }}
+          PUZZLE_KEY_PASSWORD: ${{ secrets.PUZZLE_KEYSTORE_PASSWORD }}
+        run: |
+          gradle assembleRelease \
+            -PversionCode="${{ inputs.version_code }}" \
+            -PversionName="${{ inputs.version_name }}"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Puzzle.apk"
+          sha256sum "$RUNNER_TEMP/Puzzle.apk"
+
+      - name: Check the APK is signed and says the right things
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/Puzzle.apk"
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/Puzzle.apk" |
+            grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
+
+      - name: Put the APK where a phone can download it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete puzzle-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create puzzle-latest "$RUNNER_TEMP/Puzzle.apk" \
+            --title "Puzzle ${{ inputs.version_name }} (${{ inputs.version_code }})" \
+            --notes "Built from ${GITHUB_SHA:0:7} on $(date -u '+%Y-%m-%d %H:%M UTC'). Tap Puzzle.apk below to download it on the phone, then open the file."
+
+      - name: Keep it as a build artifact too
+        uses: actions/upload-artifact@v4
+        with:
+          name: Puzzle-${{ inputs.version_code }}
+          path: ${{ runner.temp }}/Puzzle.apk
