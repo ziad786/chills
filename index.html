@@ -10,8 +10,9 @@
 /* The show view is two full-screen pages in one swipeable track: the picture,
    then the details. Both are moved by transform only - no layout, no
    re-render - so a swipe never costs a frame of layout. */
-.swtrack{position:fixed;inset:0;z-index:62;display:flex;width:100%;height:100%;background:#000;transform:translate3d(0,0,0)}
-.swp{position:relative;flex:0 0 100%;width:100%;height:100%;overflow:hidden;background:#000}
+#sdim{position:fixed;inset:0;z-index:61;background:#000;opacity:0;pointer-events:auto}
+.swtrack{position:fixed;inset:0;z-index:62;display:flex;width:200%;height:100%;background:#000;will-change:transform;transform:translate3d(0,0,0)}
+.swp{position:relative;flex:0 0 50%;width:50%;height:100%;overflow:hidden;background:#000}
 .swp>.pv,.swp>.ov{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
 .swp>.pv{touch-action:pan-y}
 .swp>.ov{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
@@ -25,17 +26,9 @@
 .ov.det .rb.on,.ov.det .chip.on{background:var(--add);border-color:var(--add);color:#fff}
 .ov.det .hrt .hb.on{color:var(--add)}
 .ov.det #f_qb,.ov.det #sv{background:var(--add);border-color:var(--add);color:#fff}
-/* The details is a sheet that slides up over the picture page, the way the
-   comments sheet does: rounded top, a grab handle, the page dimmed behind it.
-   Only transform and opacity move, so nothing re-lays-out while it is dragged. */
-#sdim{position:fixed;inset:0;z-index:63;background:#000;opacity:0;pointer-events:auto}
-.ov.det{position:fixed;left:0;right:0;bottom:0;top:auto;height:92dvh;max-height:92dvh;z-index:63;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -18px 48px rgba(0,0,0,.45);padding:0;display:block;overflow:hidden;transform:translateY(100%);will-change:transform;touch-action:none}
-.ov.det .grab{position:absolute;left:0;right:0;top:0;height:22px;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
-.ov.det .grab i{display:block;width:40px;height:4px;border-radius:2px;background:var(--line)}
-.ov.det .md{height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-top:calc(18px + env(safe-area-inset-top,0px))}
-.ov.det .mhd{top:0}
+.ov.det{background:var(--bg);backdrop-filter:none;padding:0;display:block;overflow:auto}
 .ov.det .md{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;width:100%;max-width:560px;min-height:100%;max-height:none;margin:0 auto;border:0;border-radius:0;background:var(--bg);box-shadow:none;overflow:visible;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
-.ov.det .mhd{position:sticky;top:0;z-index:2;flex:1 0 100%;display:flex;align-items:center;gap:10px;background:var(--bg);margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+.ov.det .mhd{position:relative;top:auto;z-index:2;flex:1 0 100%;display:flex;align-items:center;gap:10px;background:var(--bg);margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
 .ov.det .dth{width:48px;height:68px;object-fit:cover;border-radius:8px}
 .ov.det .md>:not(.mhd){flex-basis:100%}
 .ov.det .md>label{margin:14px 0 0}
@@ -609,13 +602,6 @@ html.lock{overflow:hidden}
 .bkr .meta{display:block;font-size:12px;color:var(--mut)}
 .bkr button{padding:6px 12px;font-size:12px}
 
-/* the sheet must sit above the picture page (#ov's own z-index is 60) and its
-   card column has to become the scroll box the drag hands off to */
-#ov.ov.det{z-index:64}
-#ov.ov.det .md{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;height:100%;max-height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:none;-webkit-overflow-scrolling:touch;padding:22px 16px calc(40px + env(safe-area-inset-bottom,0px))}
-#ov.ov.det .mhd{position:sticky;top:22px;flex:1 0 100%;background:var(--bg)}
-#ov.ov.det .grab{position:absolute;left:0;right:0;top:0;height:22px;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none;background:var(--bg);border-radius:20px 20px 0 0}
-#ov.ov.det .grab i{display:block;width:40px;height:4px;border-radius:2px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1208,7 +1194,7 @@ function openM(id,host){
  const s=id?S.shows.find(x=>x.id===id):{t:'',g:'Drama',p:'Netflix',r:'',ep:'',n:'',a:'',c:0,st:SN[V]?V:'towatch'};
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  const ov=$('#ov');if(!host&&!id)try{swUnmount()}catch(e){};ov.className=id?'ov det':'ov';ov.hidden=false;
- ov.innerHTML=`<div class="grab"><i></i></div><div class="md"><div class="mhd">${id&&picTile(s)?`<img class="dth" alt="" src="${picTile(s)}">`:''}<h2 style="flex:1;min-width:0">${id?esc(s.t):'Add a show'}</h2>${id?'<button type="button" id="f_pic" style="padding:8px 13px;font-size:12px;min-height:40px;white-space:nowrap">Picture</button>':''}<button type="button" id="cx2" style="padding:2px 10px">✕</button></div>
+ ov.innerHTML=`<div class="md"><div class="mhd">${id&&picTile(s)?`<img class="dth" alt="" src="${picTile(s)}">`:''}<h2 style="flex:1;min-width:0">${id?esc(s.t):'Add a show'}</h2>${id?'<button type="button" id="f_pic" style="padding:8px 13px;font-size:12px;min-height:40px;white-space:nowrap">Picture</button>':''}<button type="button" id="cx2" style="padding:2px 10px">✕</button></div>
  <label>Title</label><input id="f_t" value="${esc(s.t)}">
  <div class="two"><div><label>List</label><select id="f_st">${ST.map(([k,n])=>`<option value="${k}" ${k===s.st?'selected':''}>${n}</option>`).join('')}</select><div class="chips" id="f_stc">${ST.map(([k,n])=>`<button type="button" class="chip ${k===s.st?'on':''}" data-st="${k}">${n}</button>`).join('')}</div></div></div><label>Platforms (tap one or more)</label><div class="chips" id="f_p" style="margin:4px 0 0">${[...PL].sort((a,b)=>pls(s).includes(b)-pls(s).includes(a)).map(p=>`<button type="button" class="chip pc ${pls(s).includes(p)?'on':''}" data-pp="${p}">${p}</button>`).join('')}</div>
  <div class="two"><div><label>Genre</label><select id="f_g">${o(GE,s.g)}</select></div><div><label>Total episodes</label><input id="f_ep" type="number" min="0" value="${s.ep}"></div></div>
@@ -1310,100 +1296,12 @@ let SWI=0,SWX=0,SWRAF=0;
    pages of the same swipe. */
 function swMount(){
  const tr=$('#swtrack');if(!tr)return;
- const pv=$('#pv');
+ SWY=0;const dm=$('#sdim');if(dm){dm.hidden=false;dm.style.opacity='0.55'}
+ const pv=$('#pv'),ov=$('#ov');
  if(pv.parentElement!==$('#swp0'))$('#swp0').appendChild(pv);
+ if(ov.parentElement!==$('#swp1'))$('#swp1').appendChild(ov);
  tr.hidden=false;
 }
-/* ---- the details sheet -------------------------------------------------
-   The details slides up over the picture page the way a comments sheet does.
-   The sheet's own translateY and the dim's opacity are the only things that
-   move: no layout, no re-render, so a drag costs nothing per frame. */
-let SH={open:false,ty:0,drag:false,y0:0,x0:0,vy:0,ly:0,lt:0,prevY:0,raf:0,axis:0,scroll:null,fling:0,ft:0};
-function shEl(){return $('#ov')}
-function shDim(){return $('#sdim')}
-function shH(){const e=shEl();return e?e.getBoundingClientRect().height:(innerHeight||844)*0.92}
-function shSet(ty){
- const H=shH();ty=Math.max(0,Math.min(H,ty));SH.ty=ty;
- const e=shEl();if(e)e.style.transform='translateY('+ty.toFixed(2)+'px)';
- const d=shDim();if(d)d.style.opacity=(1-Math.min(1,ty/H)*0.85).toFixed(3);
-}
-function shCancel(){if(SH.raf)cancelAnimationFrame(SH.raf);SH.raf=0;if(SH.fling)cancelAnimationFrame(SH.fling);SH.fling=0}
-function shAnimate(to,dur,done){
- shCancel();const from=SH.ty,t0=performance.now();
- const step=t=>{
-  const k=Math.min(1,(t-t0)/Math.max(1,dur)),e=1-Math.pow(1-k,3);
-  shSet(from+(to-from)*e);
-  if(k<1)SH.raf=requestAnimationFrame(step);else{SH.raf=0;shSet(to);done&&done()}
- };
- SH.raf=requestAnimationFrame(step);
-}
-function shOpen(){
- const e=shEl();if(!e||SH.open)return;
- e.hidden=false;const d=shDim();if(d){d.hidden=false}
- SH.open=true;SH.vy=0;
- SH.ty=shH();shSet(SH.ty);
- requestAnimationFrame(()=>shAnimate(0,300));
-}
-function shClose(){
- const e=shEl();if(!e||!SH.open)return;
- SH.open=false;
- const H=shH();
- const v=Math.max(0.6,Math.abs(SH.vy));
- const dur=Math.min(300,Math.max(140,(H-SH.ty)/v));
- shAnimate(H,dur,()=>{e.hidden=true;const d=shDim();if(d)d.hidden=true});
-}
-/* one gesture: vertical drags pull the sheet once the content is at its top,
-   horizontal ones are left alone, and the axis is locked on the first move */
-function shStart(ev){
- if(!SH.open)return;
- const t=ev.touches?ev.touches[0]:ev;if(!t)return;
- shCancel();
- const e=shEl();
- SH.scroll=e?e.querySelector('.md'):null;
- SH.y0=t.clientY;SH.x0=t.clientX;SH.prevY=t.clientY;SH.ly=t.clientY;SH.lt=performance.now();
- SH.vy=0;SH.axis=0;SH.drag=false;
-}
-function shMove(ev){
- if(!SH.open)return;
- const t=ev.touches?ev.touches[0]:ev;if(!t)return;
- const dy=t.clientY-SH.y0,dx=t.clientX-SH.x0;
- if(!SH.axis){
-  if(Math.abs(dy)<6&&Math.abs(dx)<6)return;
-  SH.axis=Math.abs(dy)>=Math.abs(dx)?1:2;
- }
- if(SH.axis===2)return;
- if(ev.cancelable)ev.preventDefault();
- const d=t.clientY-SH.prevY;SH.prevY=t.clientY;
- const sc=SH.scroll;
- if(!SH.drag){
-  const canScroll=sc&&(sc.scrollHeight-sc.clientHeight>1);
-  if(canScroll){
-   if(d<0){sc.scrollTop=sc.scrollTop-d;return}
-   if(sc.scrollTop>0){sc.scrollTop=Math.max(0,sc.scrollTop-d);if(sc.scrollTop>0)return}
-  }
-  if(d>0)SH.drag=true;else return;
- }
- shSet(SH.ty+d);
- const now=performance.now(),dt=now-SH.lt;
- if(dt>0){SH.vy=(t.clientY-SH.ly)/dt;SH.ly=t.clientY;SH.lt=now}
-}
-function shEnd(){
- if(!SH.open)return;
- const wasDrag=SH.drag;SH.drag=false;
- if(!wasDrag){shFling();return}
- const H=shH();
- if(SH.ty>H*0.35||SH.vy>0.6)shClose();else shAnimate(0,240);
-}
-/* the content keeps a little momentum of its own after a scroll */
-function shFling(){
- const sc=SH.scroll;if(!sc)return;
- let v=SH.vy;
- if(Math.abs(v)<0.35)return;
- const step=()=>{sc.scrollTop-=v*16;v*=0.94;if(Math.abs(v)>0.05)SH.fling=requestAnimationFrame(step);else SH.fling=0};
- SH.fling=requestAnimationFrame(step);
-}
-/* a tap on the dim closes it, and so does the back button */
-function shBack(){if(SH.open){shClose();return true}return false}
 function swUnmount(){
  const tr=$('#swtrack');if(!tr)return;
  const pv=$('#pv'),ov=$('#ov');
@@ -1412,7 +1310,8 @@ function swUnmount(){
  tr.hidden=true;if(pv)pv.hidden=true;if(ov)ov.hidden=true;
 }
 /* move the track. Transform only: nothing re-lays-out, nothing re-renders. */
-function setTrack(px){SWX=px;const t=$('#swtrack');if(t)t.style.transform='translate3d('+px.toFixed(2)+'px,0,0)'}
+let SWY=0;
+function setTrack(px){SWX=px;const t=$('#swtrack');if(t)t.style.transform='translate3d('+px.toFixed(2)+'px,'+SWY.toFixed(2)+'px,0)'}
 /* the dots and the active button follow the finger, not the settle */
 function updateDots(prog){
  const pv=$('#pv');if(!pv)return;
@@ -1434,7 +1333,7 @@ function swGo(i,instant){
  };
  SWRAF=requestAnimationFrame(step);
 }
-function swClose(){swCancel();try{swUnmount()}catch(e){}PVID='';PVB=''}
+function swClose(){swCancel();vdCancel();SWY=0;const d=$('#sdim');if(d)d.hidden=true;try{swUnmount()}catch(e){}PVID='';PVB=''}
 function openPic(id){
  const s=S.shows.find(x=>x.id===id);if(!s)return;
  const p=$('#pv'),u=pic(s),own=hasPhoto(s);
@@ -1457,7 +1356,7 @@ function openPic(id){
   '<div class="pvchg"><button type="button" id="pvchg">'+(own?'Change or remove picture':'Add a picture')+'</button></div></div>';
  /* the details page is drawn before the swipe can reach it */
  openM(id);
- try{swMount();p.hidden=false;const ov=$('#ov');ov.hidden=true;SH.open=false;const d=$('#sdim');if(d)d.hidden=true;const md=$('#ov .md');if(md)md.scrollTop=0}catch(e){}
+ try{swMount();p.hidden=false;$('#ov').scrollTop=0}catch(e){}
  swGo(0,true);
  if(!own)idbDo('readonly',st=>st.get(id)).then(rec=>{
   if(rec&&rec.b&&PVID===id&&!p.hidden&&!SWP&&!hasPhoto(s)){picHold(id,rec);openPic(id)}
@@ -1470,9 +1369,9 @@ function openPic(id){
  };
  $('#pvx').onclick=()=>swClose();
  $('#pvchg').onclick=chg;
- $('#pvdet').onclick=()=>shOpen();
+ $('#pvdet').onclick=()=>swGo(1);
  $('#pvq').onclick=()=>{const i=PVID;swClose();PVB='';qOpen(i,'pv')};
- $('#pvb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();shOpen()}};
+ $('#pvb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swGo(1)}};
  /* taps on the picture page: the right half opens the details, the left half
     closes the show. A tap on a button belongs to that button and nothing else,
     and a drag is never a tap. */
@@ -1480,18 +1379,18 @@ function openPic(id){
   if(SWCLICK)return;
   if(e.target.closest('button'))return;
   const r=p.getBoundingClientRect();
-  if(e.clientX-r.left>r.width/2)shOpen();else swClose();
+  if(e.clientX-r.left>r.width/2)swGo(1);else swClose();
  };
  /* back, close and Picture all return to the picture page */
  const cx=$('#cx'),cx2=$('#cx2'),fpic=$('#f_pic');
- const back=()=>shClose();
+ const back=()=>swGo(0);
  if(cx)cx.onclick=back;if(cx2)cx2.onclick=back;
  if(fpic)fpic.onclick=back;
  /* saving keeps him on the show: the details redraw from what was saved */
  const sv=$('#sv');
  if(sv){const run=sv.onclick;sv.onclick=e=>{
   if(run)run.call(sv,e);
-  setTimeout(()=>{try{if(!$('#swtrack').hidden){openM(id);$('#ov').hidden=true;shClose()}}catch(x){}},0);
+  setTimeout(()=>{try{if(!$('#swtrack').hidden){openM(id);$('#ov').scrollTop=0;swGo(0)}}catch(x){}},0);
  }}
 }
 /* ---- swipe: picture <-> details, looping, follows the finger ---- */
@@ -1514,9 +1413,10 @@ function swReset(){const pv=$('#pv'),ov=$('#ov');[pv,ov].forEach(el=>{try{el.get
 function swStart(e){
  if(e&&e.isPrimary===false){SWP=null;return}
  if(SWP||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(VD&&VD.on)return;
  const tr=$('#swtrack');if(!tr||tr.hidden)return;
  if(!$('#qp').hidden)return;
- if(e.target.closest('input,textarea,select,.chips,.hrt,#cp,#db,#bkbar,#f_pf,.pvchg,button,a'))return;
+ if(e.target.closest('select,#cp,#db,#bkbar'))return;
  /* a finger on the track grabs it wherever it is, even mid-animation */
  swCancel();
  SWP={x:e.clientX,y:e.clientY,lock:false,W:Math.max(240,innerWidth||390),from:SWI,vx:0,lx:e.clientX,lt:Date.now()};
@@ -1533,10 +1433,11 @@ function swMove(e){
   SWP.lock=true;swCancel();
   try{document.body.style.userSelect='none'}catch(x){}
  }
- /* the picture page has nowhere to slide to any more: a horizontal swipe
-    opens the details sheet, and the track itself stays put */
- setTrack(0);
- SWP.dx=e.clientX-SWP.x;
+ const W=SWP.W,base=-SWP.from*W;
+ let d=base+dx;
+ if(d>0)d=d*0.32;else if(d<-W)d=-W+(d+W)*0.32;
+ setTrack(d);
+ updateDots(-d/W);
  const now=Date.now(),dt=now-SWP.lt;
  if(dt>0){SWP.vx=(e.clientX-SWP.lx)/dt;SWP.lx=e.clientX;SWP.lt=now}
 }
@@ -1547,9 +1448,81 @@ function swEnd(){
  if(!s.lock){SWCLICK=false;return}
  /* a drag is not a tap: the picture page must not treat it as one */
  SWCLICK=true;setTimeout(()=>{SWCLICK=false},380);
- const W=s.W,dx=s.dx||0;
- if(Math.abs(dx)>Math.min(60,W*0.2))shOpen();
+ const W=s.W,prog=-SWX/W;
+ const moved=Math.abs(SWX+s.from*W);
+ const far=moved>Math.min(96,W*0.26);
+ const flick=Math.abs(s.vx)>0.45;
+ let to=s.from;
+ if(far||flick){if(s.vx<-0.2)to=1;else if(s.vx>0.2)to=0;else to=prog>s.from+0.5?1:0}
+ to=Math.max(0,Math.min(1,to));
+ swGo(to);
 }
+/* ---- dragging the whole show view down closes it ----------------------
+   Works from the picture and from the details. On the details the content
+   scrolls natively first; the view only starts moving once that scroll has
+   run out at the top, so a downward drag reads as scroll, then pull. */
+let VD=null,VDRAF=0;
+function vdDim(){
+ const d=$('#sdim');if(!d)return;
+ const H=innerHeight||844;
+ d.style.opacity=(0.55*Math.max(0,1-SWY/H)).toFixed(3);
+}
+function vdAtTop(){
+ const ov=$('#ov');
+ if(SWI===0||!ov)return true;
+ return ov.scrollTop<=0;
+}
+function vdCancel(){if(VDRAF)cancelAnimationFrame(VDRAF);VDRAF=0}
+function vdAnim(to,dur,done){
+ vdCancel();
+ const from=SWY,t0=performance.now();
+ const step=t=>{
+  const k=Math.min(1,(t-t0)/Math.max(1,dur)),e=1-Math.pow(1-k,3);
+  SWY=from+(to-from)*e;setTrack(SWX);vdDim();
+  if(k<1)VDRAF=requestAnimationFrame(step);else{VDRAF=0;SWY=to;setTrack(SWX);vdDim();done&&done()}
+ };
+ VDRAF=requestAnimationFrame(step);
+}
+function vdStart(e){
+ const t=e.touches&&e.touches[0];if(!t)return;
+ const tr=$('#swtrack');if(!tr||tr.hidden)return;
+ if(!$('#qp').hidden)return;
+ if(e.target.closest('input,textarea,select,#cp,#db,#bkbar'))return;
+ VD={on:false,scrolled:false,x0:t.clientX,y0:t.clientY,ly:t.clientY,lt:Date.now(),vy:0};
+}
+function vdMove(e){
+ const t=e.touches&&e.touches[0];if(!t||!VD)return;
+ const dx=t.clientX-VD.x0,dy=t.clientY-VD.y0;
+ if(!VD.on){
+  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
+  if(Math.abs(dy)<Math.abs(dx)*1.15)return;
+  if(dy<=0)return;
+  if(!vdAtTop()){VD.scrolled=true;return}
+  VD.on=true;SWP=null;vdCancel();
+  /* after a scroll the finger has already travelled: start from here, so the
+     view does not jump. Straight off the top it starts from the real origin. */
+  if(VD.scrolled)VD.y0=t.clientY;
+  VD.ly=t.clientY;VD.lt=Date.now();VD.vy=0;
+ }
+ if(e.cancelable)e.preventDefault();
+ SWY=Math.max(0,Math.min(innerHeight||844,t.clientY-VD.y0));
+ setTrack(SWX);vdDim();
+ const now=Date.now(),dt=now-VD.lt;
+ if(dt>0){VD.vy=(t.clientY-VD.ly)/dt;VD.ly=t.clientY;VD.lt=now}
+}
+function vdEnd(){
+ const v=VD;VD=null;
+ if(!v||!v.on)return;
+ const H=innerHeight||844;
+ if(SWY>H*0.35||v.vy>0.6){
+  const dur=Math.min(300,Math.max(120,(H-SWY)/Math.max(0.6,v.vy)));
+  vdAnim(H,dur,()=>{try{swClose()}catch(e){}});
+ }else vdAnim(0,240);
+}
+$('#swtrack').addEventListener('touchstart',vdStart,{passive:true});
+$('#swtrack').addEventListener('touchmove',vdMove,{passive:false});
+$('#swtrack').addEventListener('touchend',vdEnd);
+$('#swtrack').addEventListener('touchcancel',vdEnd);
 /* kept for anything that slides straight to a show's details */
 function slideTo(id){
  if(SWP)return;
@@ -1557,25 +1530,6 @@ function slideTo(id){
  if(!p||p.hidden){openPic(id)}
  else{openM(id);try{swMount()}catch(e){};swGo(1)}
 }
-(()=>{
- /* the sheet belongs to the app, not to the swipe track: a transformed
-    ancestor would trap its fixed positioning and its stacking order */
- const dim0=shDim(),ov0=shEl();
- if(dim0&&dim0.parentElement!==document.body)document.body.appendChild(dim0);
- if(ov0&&ov0.parentElement!==document.body)document.body.appendChild(ov0);
- const e=shEl();
- if(e){
-  e.addEventListener('touchstart',shStart,{passive:true});
-  e.addEventListener('touchmove',shMove,{passive:false});
-  e.addEventListener('touchend',shEnd);
-  e.addEventListener('touchcancel',shEnd);
-  e.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse')shStart(ev)});
-  addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')shMove(ev)});
-  addEventListener('pointerup',ev=>{if(ev.pointerType==='mouse')shEnd()});
- }
- const d=shDim();
- if(d)d.addEventListener('click',()=>{if(SH.open)shClose()});
-})();
 $('#pv').addEventListener('pointerdown',swStart);
 $('#ov').addEventListener('pointerdown',swStart);
 $('#pv').addEventListener('pointercancel',swEnd);
@@ -1781,11 +1735,10 @@ function armOne(){
 function arm(n){for(let i=0;i<n;i++){if(!armOne())break}}
 function layers(){const a=[];
  if(menuOpen())a.push('mn');
- if(SH.open&&!$('#ov').hidden)a.push('ov');
  if(!$('#pv').hidden)a.push('pv');
  if(!$('#cp').hidden)a.push('cp');
  if(!$('#fv').hidden)a.push('fv');
- if(!$('#ov').hidden&&!SH.open)a.push('ov');
+ if(!$('#ov').hidden)a.push('ov');
  if(!$('#qp').hidden)a.push('qp');
  if(EDIT)a.push('edit');
  return a}
@@ -1795,7 +1748,7 @@ function hClose(tag){
  else if(tag==='fv'){const e=$('#fv');if(e){e.hidden=true;e.innerHTML=''}}
  else if(tag==='qp'){const p=$('#qp');if(p)p.hidden=true;qBack()}
  else if(tag==='pv'){const e=$('#pv');if(e)e.hidden=true;PVB=''}
- else if(tag==='ov'){if(SH.open){shClose();return}const e=$('#ov');if(e)e.hidden=true}
+ else if(tag==='ov'){const e=$('#ov');if(e)e.hidden=true;if(PVB){const b=PVB;PVB='';if(S.shows.some(x=>x.id===b))openPic(b)}}
  else if(tag==='edit')setEdit(false);
 }
 /* Back with nothing open goes home: the Watched list, which is the app's home
