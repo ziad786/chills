@@ -1,0 +1,74 @@
+apply plugin: 'com.android.application'
+
+// The signing key is never in this repo. The build reads it from the
+// environment: the workflow writes the keystore out of a GitHub secret first.
+// Without those variables the release build still runs, just unsigned.
+def ksPath = System.getenv("PUZZLE_KEYSTORE")
+def ksPass = System.getenv("PUZZLE_KEYSTORE_PASSWORD")
+def ksAlias = System.getenv("PUZZLE_KEY_ALIAS") ?: "chills"
+def ksKeyPass = System.getenv("PUZZLE_KEY_PASSWORD") ?: ksPass
+def vcProp = (project.findProperty("versionCode") ?: System.getenv("PUZZLE_VERSION_CODE") ?: "2").toString().toInteger()
+def vnProp = (project.findProperty("versionName") ?: System.getenv("PUZZLE_VERSION_NAME") ?: "1.1").toString()
+def haveKey = ksPath != null && new File(ksPath).exists() && ksPass != null
+
+android {
+    namespace "com.ziad.chills"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.ziad.chills"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode vcProp
+        versionName vnProp
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// Signing, from the environment. Outside the android block so a plain
+// assignment is used: the DSL closures resolve names in their own scope.
+if (haveKey) {
+    android.signingConfigs.release.storeFile = file(ksPath)
+    android.signingConfigs.release.storePassword = ksPass
+    android.signingConfigs.release.keyAlias = ksAlias
+    android.signingConfigs.release.keyPassword = ksKeyPass
+    android.buildTypes.release.signingConfig = android.signingConfigs.release
+} else {
+    logger.lifecycle("No signing key in the environment: the release APK will be unsigned.")
+}

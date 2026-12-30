@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Black from the first frame: the system splash and the window behind the
+         WebView are both black, so the app's own intro animation is the first
+         thing seen. No white flash, no icon splash. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/puzzle_black</item>
+        <item name="android:statusBarColor">@color/puzzle_black</item>
+        <item name="android:navigationBarColor">@color/puzzle_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorBackground">@color/puzzle_black</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="AppTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <!-- Android 12+ draws a system splash for every app. A transparent icon on
+         a black background leaves nothing but black before the app paints. -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@color/puzzle_black</item>
+        <item name="windowSplashScreenBackground">@color/puzzle_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

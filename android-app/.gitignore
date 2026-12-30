@@ -1,0 +1,19 @@
+# node and gradle output
+node_modules/
+www/
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+
+# generated at build time from ../icons, so no binary lives in the repo
+android/app/src/main/res/mipmap-*/ic_launcher.png
+android/app/src/main/res/mipmap-*/ic_launcher_round.png
+android/app/src/main/res/mipmap-*/ic_launcher_foreground.png
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+
+# never commit a signing key
+*.jks
+*.keystore

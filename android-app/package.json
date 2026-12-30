@@ -1,0 +1,19 @@
+{
+  "name": "puzzle-android",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Puzzle (the Chills web app) as an installable Android app",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs",
+    "icons": "bash scripts/make-icons.sh",
+    "sync": "npm run prepare-web && npm run icons && cap sync android",
+    "apk": "npm run sync && cd android && gradle assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
+  }
+}
